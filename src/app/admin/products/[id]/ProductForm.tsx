@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -26,6 +27,7 @@ import { PlusCircle, Trash2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useFirestore } from "@/firebase";
 import { doc, setDoc, updateDoc } from "firebase/firestore";
+import { Switch } from "@/components/ui/switch";
 
 const formSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -36,6 +38,7 @@ const formSchema = z.object({
   colors: z.array(z.string().min(1, "Color name cannot be empty")).min(1, "At least one color is required"),
   sizes: z.array(z.string().min(1, "Size cannot be empty")).min(1, "At least one size is required"),
   images: z.record(z.array(z.string().url("Must be a valid URL")).min(1, "At least one image per color is required")),
+  isEarlyAccess: z.boolean().default(false),
 });
 
 export default function ProductForm({ product }: { product: Product | null }) {
@@ -55,6 +58,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
         colors: product.colors,
         sizes: product.sizes,
         images: product.images,
+        isEarlyAccess: product.isEarlyAccess ?? false,
     } : {
       name: "",
       description: "",
@@ -63,7 +67,8 @@ export default function ProductForm({ product }: { product: Product | null }) {
       code: "",
       colors: ["Black"],
       sizes: ["S", "M", "L"],
-      images: { "Black": [""] }
+      images: { "Black": [""] },
+      isEarlyAccess: false,
     },
   });
   
@@ -98,8 +103,15 @@ export default function ProductForm({ product }: { product: Product | null }) {
     const currentKeys = Object.keys(currentImages);
     const newKeys = Object.keys(newImages);
 
-    if (JSON.stringify(currentKeys) !== JSON.stringify(newKeys) || JSON.stringify(currentImages) !== JSON.stringify(newImages)) {
-      isChanged = true;
+    if (JSON.stringify(currentKeys.sort()) !== JSON.stringify(newKeys.sort())) {
+        isChanged = true;
+    } else {
+        for (const key of newKeys) {
+            if (JSON.stringify(currentImages[key]) !== JSON.stringify(newImages[key])) {
+                isChanged = true;
+                break;
+            }
+        }
     }
 
     if (isChanged) {
@@ -279,6 +291,26 @@ export default function ProductForm({ product }: { product: Product | null }) {
                     </FormItem>
                   )}
                 />
+                 <FormField
+                  control={form.control}
+                  name="isEarlyAccess"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm mt-4">
+                      <div className="space-y-0.5">
+                        <FormLabel>Early Access</FormLabel>
+                        <FormDescription>
+                          Make this product available only on the launch page.
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
               </CardContent>
             </Card>
 
@@ -350,3 +382,5 @@ export default function ProductForm({ product }: { product: Product | null }) {
     </Form>
   );
 }
+
+    
