@@ -15,6 +15,8 @@ import { Badge } from '@/components/ui/badge';
 export default function Home() {
   const { hero } = mockSiteSettings;
   const regularProducts = mockProducts.filter(p => !p.isEarlyAccess);
+  const earlyAccessProducts = mockProducts.filter(p => p.isEarlyAccess);
+
 
   return (
     <div className="container mx-auto px-4 pt-8 pb-16">
@@ -60,6 +62,16 @@ export default function Home() {
         </div>
         <ProductGrid products={regularProducts} />
       </section>
+
+      {earlyAccessProducts.length > 0 && (
+        <section id="early-access" className="py-16">
+          <div className="text-center mb-8">
+            <h2 className="font-headline text-4xl text-purple-400">Early Access</h2>
+            <p className="text-muted-foreground mt-2">Get exclusive access to our upcoming drops.</p>
+          </div>
+          <ProductGrid products={earlyAccessProducts} />
+        </section>
+      )}
     </div>
   );
 }
