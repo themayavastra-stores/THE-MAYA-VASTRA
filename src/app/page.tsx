@@ -1,5 +1,7 @@
+
 "use client";
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { mockSiteSettings, mockCategories } from '@/lib/mock-data';
 import Link from 'next/link';
@@ -13,26 +15,32 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
   const { hero } = mockSiteSettings;
   const firestore = useFirestore();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const regularProductsQuery = useMemoFirebase(() => {
+  const allProductsQuery = useMemoFirebase(() => {
       if (!firestore) return null;
-      return query(collection(firestore, "products"), where("isEarlyAccess", "!=", true));
+      return query(collection(firestore, "products"));
   }, [firestore]);
 
-  const earlyAccessProductsQuery = useMemoFirebase(() => {
-      if (!firestore) return null;
-      return query(collection(firestore, "products"), where("isEarlyAccess", "==", true));
-  }, [firestore]);
+  const { data: allProducts, isLoading } = useCollection<Product>(allProductsQuery);
 
-  const { data: regularProducts, isLoading: isLoadingRegular } = useCollection<Product>(regularProductsQuery);
-  const { data: earlyAccessProducts, isLoading: isLoadingEarly } = useCollection<Product>(earlyAccessProductsQuery);
+  const filteredProducts = useMemo(() => {
+    if (!allProducts) return [];
+    return allProducts.filter(product => {
+      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
+      return matchesSearch && matchesCategory;
+    });
+  }, [allProducts, searchTerm, selectedCategory]);
+  
 
   const ProductList = ({ products, isLoading }: { products: Product[] | null, isLoading: boolean }) => {
     if (isLoading) {
@@ -75,41 +83,36 @@ export default function Home() {
           </Button>
         </div>
       </section>
-      
-      <section id="products" className="py-16">
+
+      <section id="access-drop" className="py-16">
         <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-          <h2 className="font-headline text-4xl text-primary">Our Collection</h2>
-          <div className="flex items-center gap-2 w-full md:w-auto">
+            <h2 className="font-headline text-4xl text-purple-400">Access Drop</h2>
+            <div className="flex items-center gap-2 w-full md:w-auto">
             <div className="relative w-full md:max-w-xs">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input placeholder="Search products..." className="pl-10 bg-input border-muted"/>
+                <Input 
+                    placeholder="Search products..." 
+                    className="pl-10 bg-input border-muted"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className='border-muted'>
-                  Categories
+                  {selectedCategory}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 {mockCategories.map(category => (
-                   <DropdownMenuItem key={category.id}>{category.name}</DropdownMenuItem>
+                   <DropdownMenuItem key={category.id} onSelect={() => setSelectedCategory(category.name)}>{category.name}</DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </div>
-        <ProductList products={regularProducts} isLoading={isLoadingRegular} />
+        <ProductList products={filteredProducts} isLoading={isLoading} />
       </section>
-
-      {(earlyAccessProducts && earlyAccessProducts.length > 0) || isLoadingEarly && (
-        <section id="early-access" className="py-16">
-          <div className="text-center mb-8">
-            <h2 className="font-headline text-4xl text-purple-400">Early Access</h2>
-            <p className="text-muted-foreground mt-2">Get exclusive access to our upcoming drops.</p>
-          </div>
-           <ProductList products={earlyAccessProducts} isLoading={isLoadingEarly} />
-        </section>
-      )}
     </div>
   );
 }
