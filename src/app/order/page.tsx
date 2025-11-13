@@ -1,5 +1,7 @@
+
 "use client";
 
+import { Suspense } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import OrderForm from "./OrderForm";
 import Image from "next/image";
@@ -11,7 +13,7 @@ import { doc } from "firebase/firestore";
 import type { Product } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function OrderPage() {
+function OrderPageComponent() {
   const searchParams = useSearchParams();
   const productId = searchParams.get('productId');
   const color = searchParams.get('color');
@@ -78,6 +80,14 @@ export default function OrderPage() {
         </div>
     </div>
   );
+}
+
+export default function OrderPage() {
+    return (
+        <Suspense fallback={<OrderPageSkeleton />}>
+            <OrderPageComponent />
+        </Suspense>
+    )
 }
 
 

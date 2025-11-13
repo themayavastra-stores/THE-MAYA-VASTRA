@@ -1,14 +1,16 @@
+
 "use client";
 
 import ProductForm from "./ProductForm";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import type { Product } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function EditProductPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function EditProductPage() {
+  const params = useParams();
+  const id = params.id as string;
   const isNew = id === 'new';
   
   const firestore = useFirestore();
@@ -47,7 +49,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
   return (
     <div>
       <h1 className="text-3xl font-headline text-primary mb-6">{title}</h1>
-      <ProductForm product={product} />
+      <ProductForm product={isNew ? null : product} />
     </div>
   );
 }

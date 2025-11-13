@@ -1,19 +1,22 @@
+
 "use client";
 
 import ProductDetailsClient from './ProductDetailsClient';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export default function ProductPage({ params }: { params: { id: string } }) {
+export default function ProductPage() {
+  const params = useParams();
+  const id = params.id as string;
   const firestore = useFirestore();
 
   const productRef = useMemoFirebase(() => {
     if (!firestore) return null;
-    return doc(firestore, 'products', params.id);
-  }, [firestore, params.id]);
+    return doc(firestore, 'products', id);
+  }, [firestore, id]);
 
   const { data: product, isLoading } = useDoc<Product>(productRef);
 
