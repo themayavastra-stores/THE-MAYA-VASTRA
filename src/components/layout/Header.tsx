@@ -1,10 +1,57 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Instagram } from "lucide-react";
+import { motion, useAnimation } from "framer-motion";
 import LoginButton from "../auth/LoginButton";
+import { cn } from "@/lib/utils";
 
 export default function Header() {
+  const [hidden, setHidden] = useState(false);
+  const controls = useAnimation();
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY > lastScrollY && currentScrollY > 100) {
+        setHidden(true);
+      } else {
+        setHidden(false);
+      }
+      lastScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (hidden) {
+      controls.start("hidden");
+    } else {
+      controls.start("visible");
+    }
+  }, [hidden, controls]);
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <motion.header
+      variants={{
+        visible: { y: 0 },
+        hidden: { y: "-100%" },
+      }}
+      initial="visible"
+      animate={controls}
+      transition={{ duration: 0.35, ease: "easeInOut" }}
+      className={cn(
+        "sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+      )}
+    >
       <div className="container flex h-20 items-center justify-between">
         <div className="flex items-center gap-6">
           <Link href="/" className="mr-6 flex items-center space-x-2">
@@ -21,6 +68,6 @@ export default function Header() {
           <LoginButton />
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }
