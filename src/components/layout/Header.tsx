@@ -16,7 +16,8 @@ export default function Header() {
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
+      // Hide if scrolling down, show if scrolling up
+      if (currentScrollY > lastScrollY && currentScrollY > 0) {
         setHidden(true);
       } else {
         setHidden(false);
