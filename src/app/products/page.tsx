@@ -102,7 +102,7 @@ export default function ProductsPage() {
 
       {latestProducts.length > 0 && (
         <section id="drop-collection" className="py-8">
-            <h2 className="font-headline text-4xl text-purple-400 mb-8">{mockSiteSettings.hero.title}</h2>
+            <p className="text-center text-muted-foreground mb-8">limited pieces are made</p>
             <ProductList products={latestProducts} isLoading={isLoading} />
         </section>
       )}
