@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { mockSiteSettings, mockCategories } from '@/lib/mock-data';
 import Link from 'next/link';
@@ -35,6 +35,7 @@ export default function Home() {
   const filteredProducts = useMemo(() => {
     if (!allProducts) return [];
     return allProducts.filter(product => {
+      if (product.isEarlyAccess) return false;
       const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
       return matchesSearch && matchesCategory;
@@ -116,3 +117,4 @@ export default function Home() {
     </div>
   );
 }
+
