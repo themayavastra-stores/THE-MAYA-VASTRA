@@ -15,7 +15,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { mockCategories } from '@/lib/mock-data';
+import { mockCategories, mockSiteSettings } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
@@ -100,10 +100,10 @@ export default function ProductsPage() {
             </div>
         </div>
 
-      {restockedProducts.length > 0 && (
-        <section id="restocked-collection" className="py-8">
-            <h2 className="font-headline text-4xl text-purple-400 mb-8">Latest Collection</h2>
-            <ProductList products={restockedProducts} isLoading={isLoading} />
+      {latestProducts.length > 0 && (
+        <section id="drop-collection" className="py-8">
+            <h2 className="font-headline text-4xl text-purple-400 mb-8">{mockSiteSettings.hero.title}</h2>
+            <ProductList products={latestProducts} isLoading={isLoading} />
         </section>
       )}
 
@@ -111,11 +111,14 @@ export default function ProductsPage() {
           <Separator className="my-12"/>
       )}
 
-      <section id="latest-collection" className="py-8">
-        <h2 className="font-headline text-4xl text-purple-400 mb-8">Restocked</h2>
-        <ProductList products={latestProducts} isLoading={isLoading} />
-      </section>
+      {restockedProducts.length > 0 && (
+        <section id="restocked-collection" className="py-8">
+          <h2 className="font-headline text-4xl text-purple-400 mb-8">Restocked</h2>
+          <ProductList products={restockedProducts} isLoading={isLoading} />
+        </section>
+      )}
 
     </div>
   );
 }
+
