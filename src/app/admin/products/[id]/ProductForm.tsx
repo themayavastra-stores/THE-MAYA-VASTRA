@@ -21,13 +21,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@/lib/types";
 import { PlusCircle, Trash2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useFirestore } from "@/firebase";
 import { doc, setDoc, updateDoc } from "firebase/firestore";
-import { Switch } from "@/components/ui/switch";
 
 const formSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -38,6 +38,7 @@ const formSchema = z.object({
   colors: z.array(z.string().min(1, "Color name cannot be empty")).min(1, "At least one color is required"),
   sizes: z.array(z.string().min(1, "Size cannot be empty")).min(1, "At least one size is required"),
   images: z.record(z.array(z.string().url("Must be a valid URL")).min(1, "At least one image per color is required")),
+  stockStatus: z.enum(["latest", "restocked"]).default("latest"),
 });
 
 export default function ProductForm({ product }: { product: Product | null }) {
@@ -49,14 +50,8 @@ export default function ProductForm({ product }: { product: Product | null }) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: product ? {
-        name: product.name,
-        description: product.description,
-        price: product.price,
-        category: product.category,
-        code: product.code,
-        colors: product.colors,
-        sizes: product.sizes,
-        images: product.images,
+        ...product,
+        stockStatus: product.stockStatus || 'latest',
     } : {
       name: "",
       description: "",
@@ -66,6 +61,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
       colors: ["Black"],
       sizes: ["S", "M", "L"],
       images: { "Black": [""] },
+      stockStatus: "latest",
     },
   });
   
@@ -283,6 +279,40 @@ export default function ProductForm({ product }: { product: Product | null }) {
                       <FormLabel>Category</FormLabel>
                       <FormControl>
                         <Input placeholder="T-Shirts" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="stockStatus"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel>Stock Status</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-1"
+                        >
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="latest" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Latest
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="restocked" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Restocked
+                            </FormLabel>
+                          </FormItem>
+                        </RadioGroup>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

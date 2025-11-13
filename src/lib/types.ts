@@ -11,6 +11,7 @@ export type Product = {
   images: Record<string, string[]>; // { color: [url1, url2] }
   colors: string[];
   sizes: string[];
+  stockStatus?: 'latest' | 'restocked';
 };
 
 export type OrderDetails = {
