@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "tshirt-black-front",
+      "description": "Front view of a black t-shirt with a design",
+      "imageUrl": "https://images.unsplash.com/photo-1657364891013-8324e4db9dc9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxibGFjayUyMHQtc2hpcnR8ZW58MHx8fHwxNzYzMDI2MDYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "black t-shirt"
+    },
+    {
+      "id": "tshirt-black-back",
+      "description": "Back view of a black t-shirt with a design",
+      "imageUrl": "https://images.unsplash.com/photo-1759572095317-3a96f9a98e2b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxibGFjayUyMHQtc2hpcnR8ZW58MHx8fHwxNzYzMDI2MDYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "black t-shirt"
+    },
+    {
+      "id": "tshirt-green-front",
+      "description": "Front view of a green t-shirt with a design",
+      "imageUrl": "https://images.unsplash.com/photo-1759572095384-1a7e646d0d4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxncmVlbiUyMHQtc2hpcnR8ZW58MHx8fHwxNzYzMDQxNjI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "green t-shirt"
+    },
+    {
+      "id": "tshirt-green-back",
+      "description": "Back view of a green t-shirt with a design",
+      "imageUrl": "https://images.unsplash.com/photo-1759572095329-1dcf9522762b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxncmVlbiUyMHQtc2hpcnR8ZW58MHx8fHwxNzYzMDQxNjI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "green t-shirt"
+    },
+    {
+      "id": "hoodie-purple-front",
+      "description": "Front view of a purple hoodie",
+      "imageUrl": "https://images.unsplash.com/photo-1620780510244-6245580d0762?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwdXJwbGUlMjBob29kaWV8ZW58MHx8fHwxNzYzMDI4NjI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "purple hoodie"
+    },
+    {
+      "id": "hoodie-purple-back",
+      "description": "Back view of a purple hoodie",
+      "imageUrl": "https://images.unsplash.com/photo-1620780970555-46cc83aa6130?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwdXJwbGUlMjBob29kaWV8ZW58MHx8fHwxNzYzMDI4NjI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "purple hoodie"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User avatar placeholder",
+      "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjMwMzQ3OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "admin-avatar",
+      "description": "Admin avatar placeholder",
+      "imageUrl": "https://images.unsplash.com/photo-1521119989659-a83eee488004?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjMwMzQ3OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    }
+  ]
 }
