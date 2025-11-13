@@ -13,6 +13,13 @@ import { doc } from "firebase/firestore";
 import type { Product } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
+// Function to check for a valid image URL
+const isValidImageUrl = (url: string) => {
+    if (!url || typeof url !== 'string') return false;
+    // Simple check for common image extensions or base64 data, plus known good hosts
+    return /\.(jpeg|jpg|gif|png|webp)$/i.test(url) || url.startsWith('data:image') || url.includes('images.unsplash.com') || url.includes('picsum.photos') || url.includes('firebasestorage.googleapis.com');
+};
+
 function OrderPageComponent() {
   const searchParams = useSearchParams();
   const productId = searchParams.get('productId');
@@ -40,7 +47,10 @@ function OrderPageComponent() {
     notFound();
   }
 
-  const productImage = product.images[color]?.[0] ?? Object.values(product.images)[0][0];
+  let productImage = product.images[color]?.[0] ?? Object.values(product.images)[0][0];
+  if (!isValidImageUrl(productImage)) {
+    productImage = "https://picsum.photos/seed/order-placeholder/200/250";
+  }
 
   return (
     <div className="container mx-auto max-w-5xl py-12">
