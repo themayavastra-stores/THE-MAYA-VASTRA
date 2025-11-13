@@ -74,6 +74,8 @@ export async function addProduct(productData: unknown) {
     const { id, ...data } = validatedFields.data;
     const productDoc = doc(firestore, 'products', id);
 
+    // For a new product, we use setDoc which creates the document.
+    // The `id` is used to create the reference, and the rest of the `data` is saved.
     await setDocumentNonBlocking(productDoc, data, { merge: false });
 
     revalidatePath("/admin/products");
