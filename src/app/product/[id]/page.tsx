@@ -7,13 +7,14 @@ import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useMemo } from 'react';
 
 export default function ProductPage() {
   const params = useParams();
   const id = params.id as string;
   const firestore = useFirestore();
 
-  const productRef = useMemoFirebase(() => {
+  const productRef = useMemo(() => {
     if (!firestore) return null;
     return doc(firestore, 'products', id);
   }, [firestore, id]);
