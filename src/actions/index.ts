@@ -4,11 +4,17 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Product, OrderDetails } from "@/lib/types";
-import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { collection, doc } from "firebase/firestore";
-import { getSdks } from "@/firebase";
-import { initializeApp } from "firebase/app";
-import { firebaseConfig } from "@/firebase/config";
+import {
+  setDocumentNonBlocking,
+  deleteDocumentNonBlocking,
+  updateDocumentNonBlocking,
+} from "@/firebase/non-blocking-updates";
+import { doc } from "firebase/firestore";
+import { getSdks, initializeFirebase } from "@/firebase";
+
+// Initialize Firebase services once and share across actions
+const { firestore } = initializeFirebase();
+
 
 const orderSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -48,70 +54,69 @@ export async function placeOrder(
 }
 
 const productSchema = z.object({
-    id: z.string(),
-    name: z.string().min(3),
-    description: z.string().min(10),
-    price: z.coerce.number().positive(),
-    category: z.string().min(2),
-    colors: z.array(z.string()).min(1),
-    sizes: z.array(z.string()).min(1),
-    images: z.record(z.array(z.string().url()).min(1)),
-    code: z.string().min(1),
-    isEarlyAccess: z.boolean().optional(),
-    launchDate: z.string().optional(),
+  id: z.string(),
+  name: z.string().min(3),
+  description: z.string().min(10),
+  price: z.coerce.number().positive(),
+  category: z.string().min(2),
+  colors: z.array(z.string()).min(1),
+  sizes: z.array(z.string()).min(1),
+  images: z.record(z.array(z.string().url()).min(1)),
+  code: z.string().min(1),
+  isEarlyAccess: z.boolean().optional(),
+  launchDate: z.string().optional(),
 });
 
-
 export async function addProduct(productData: unknown) {
-    const validatedFields = productSchema.safeParse(productData);
+  const validatedFields = productSchema.safeParse(productData);
 
-    if (!validatedFields.success) {
-        console.error("Validation errors:", validatedFields.error.flatten().fieldErrors);
-        return { errors: validatedFields.error.flatten().fieldErrors };
-    }
-    
-    const { firestore } = getSdks(initializeApp(firebaseConfig));
-    const { id, ...data } = validatedFields.data;
-    const productDoc = doc(firestore, 'products', id);
+  if (!validatedFields.success) {
+    console.error(
+      "Validation errors:",
+      validatedFields.error.flatten().fieldErrors
+    );
+    return { errors: validatedFields.error.flatten().fieldErrors };
+  }
 
-    // For a new product, we use setDoc which creates the document.
-    // The `id` is used to create the reference, and the rest of the `data` is saved.
-    await setDocumentNonBlocking(productDoc, data, { merge: false });
+  const { id, ...data } = validatedFields.data;
+  const productDoc = doc(firestore, "products", id);
 
-    revalidatePath("/admin/products");
-    revalidatePath("/");
-    return { success: true };
+  setDocumentNonBlocking(productDoc, data, { merge: false });
+
+  revalidatePath("/admin/products");
+  revalidatePath("/");
+  return { success: true };
 }
 
 export async function updateProduct(productId: string, productData: unknown) {
-    const validatedFields = productSchema.safeParse(productData);
+  const validatedFields = productSchema.safeParse(productData);
 
-    if (!validatedFields.success) {
-        console.error("Validation errors:", validatedFields.error.flatten().fieldErrors);
-        return { errors: validatedFields.error.flatten().fieldErrors };
-    }
-    
-    const { firestore } = getSdks(initializeApp(firebaseConfig));
-    const productDoc = doc(firestore, 'products', productId);
-    
-    // The 'id' should not be part of the data being updated in the document itself
-    const { id, ...dataToUpdate } = validatedFields.data;
+  if (!validatedFields.success) {
+    console.error(
+      "Validation errors:",
+      validatedFields.error.flatten().fieldErrors
+    );
+    return { errors: validatedFields.error.flatten().fieldErrors };
+  }
 
-    await updateDocumentNonBlocking(productDoc, dataToUpdate);
-    
-    revalidatePath("/admin/products");
-    revalidatePath(`/product/${productId}`);
-    revalidatePath("/");
-    return { success: true };
+  const productDoc = doc(firestore, "products", productId);
+
+  const { id, ...dataToUpdate } = validatedFields.data;
+
+  updateDocumentNonBlocking(productDoc, dataToUpdate);
+
+  revalidatePath("/admin/products");
+  revalidatePath(`/product/${productId}`);
+  revalidatePath("/");
+  return { success: true };
 }
 
 export async function deleteProduct(productId: string) {
-    const { firestore } = getSdks(initializeApp(firebaseConfig));
-    const productDoc = doc(firestore, 'products', productId);
-    
-    await deleteDocumentNonBlocking(productDoc);
-    
-    revalidatePath("/admin/products");
-    revalidatePath("/");
-    return { success: true };
+  const productDoc = doc(firestore, "products", productId);
+
+  await deleteDocumentNonBlocking(productDoc);
+
+  revalidatePath("/admin/products");
+  revalidatePath("/");
+  return { success: true };
 }
