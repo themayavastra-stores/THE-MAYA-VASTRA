@@ -5,12 +5,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Product, OrderDetails } from "@/lib/types";
 import {
-  setDocumentNonBlocking,
-  deleteDocumentNonBlocking,
-  updateDocumentNonBlocking,
-  addDocumentNonBlocking,
-} from "@/firebase/non-blocking-updates";
-import { doc, collection, getFirestore } from "firebase/firestore";
+  setDoc,
+  deleteDoc,
+  updateDoc,
+  addDoc,
+  collection,
+  getFirestore,
+} from "firebase/firestore";
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { firebaseConfig } from "@/firebase/config";
 
@@ -92,10 +93,8 @@ export async function addProduct(productData: unknown) {
   const { id, ...data } = validatedFields.data;
   const db = getDb();
   
-  const productsCollection = collection(db, "products");
-  
-  // For a new product, we let Firestore generate the ID by using addDocumentNonBlocking
-  addDocumentNonBlocking(productsCollection, data);
+  const docRef = doc(db, "products", id);
+  await setDoc(docRef, data);
 
   revalidatePath("/admin/products");
   revalidatePath("/");
@@ -119,7 +118,7 @@ export async function updateProduct(productId: string, productData: unknown) {
   // The id is already used to create the doc ref, so we don't need it in the data
   const { id, ...dataToUpdate } = validatedFields.data;
 
-  updateDocumentNonBlocking(productDoc, dataToUpdate);
+  await updateDoc(productDoc, dataToUpdate);
 
   revalidatePath("/admin/products");
   revalidatePath(`/product/${productId}`);
@@ -131,7 +130,7 @@ export async function deleteProduct(productId: string) {
   const db = getDb();
   const productDoc = doc(db, "products", productId);
 
-  await deleteDocumentNonBlocking(productDoc);
+  await deleteDoc(productDoc);
 
   revalidatePath("/admin/products");
   revalidatePath("/");
