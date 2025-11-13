@@ -1,9 +1,10 @@
 
 "use client";
 
+import { useMemo } from "react";
 import ProductForm from "./ProductForm";
 import { notFound, useParams } from "next/navigation";
-import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { useDoc, useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import type { Product } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +16,7 @@ export default function EditProductPage() {
   
   const firestore = useFirestore();
 
-  const productRef = useMemoFirebase(() => {
+  const productRef = useMemo(() => {
     if (!firestore || isNew) return null;
     return doc(firestore, "products", id);
   }, [firestore, id, isNew]);
