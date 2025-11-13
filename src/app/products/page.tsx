@@ -102,7 +102,7 @@ export default function ProductsPage() {
 
       {restockedProducts.length > 0 && (
         <section id="restocked-collection" className="py-8">
-            <h2 className="font-headline text-4xl text-purple-400 mb-8">Restocked</h2>
+            <h2 className="font-headline text-4xl text-purple-400 mb-8">Latest Collection</h2>
             <ProductList products={restockedProducts} isLoading={isLoading} />
         </section>
       )}
@@ -112,7 +112,7 @@ export default function ProductsPage() {
       )}
 
       <section id="latest-collection" className="py-8">
-        <h2 className="font-headline text-4xl text-purple-400 mb-8">Latest Collection</h2>
+        <h2 className="font-headline text-4xl text-purple-400 mb-8">Restocked</h2>
         <ProductList products={latestProducts} isLoading={isLoading} />
       </section>
 
