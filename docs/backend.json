@@ -36,23 +36,33 @@
             "type": "string"
           }
         },
-        "imageUrls": {
-          "type": "array",
-          "description": "URLs of the product images.",
-          "items": {
-            "type": "string"
+        "images": {
+          "type": "object",
+          "description": "URLs of the product images, keyed by color.",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
           }
         },
-        "productCode": {
+        "code": {
           "type": "string",
           "description": "Unique product code for easy identification and search."
         },
-        "categoryIds": {
-          "type": "array",
-          "description": "References to Categories. (Relationship: Category N:N Product)",
-          "items": {
-            "type": "string"
-          }
+        "category": {
+          "type": "string",
+          "description": "The category of the product."
+        },
+        "isEarlyAccess": {
+          "type": "boolean",
+          "description": "Flag to indicate if the product is for early access."
+        },
+        "launchDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The launch date for early access products."
         }
       },
       "required": [
@@ -62,8 +72,9 @@
         "price",
         "colors",
         "sizes",
-        "imageUrls",
-        "productCode"
+        "images",
+        "code",
+        "category"
       ]
     },
     "UserAccount": {

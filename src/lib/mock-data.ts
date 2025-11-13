@@ -59,7 +59,7 @@ export const mockProducts: Product[] = [
     colors: ['Purple'],
     sizes: ['L', 'XL'],
     isEarlyAccess: true,
-    launchDate: new Date('2024-11-20T00:00:00Z'),
+    launchDate: new Date('2024-11-20T00:00:00Z').toISOString(),
   }
 ];
 

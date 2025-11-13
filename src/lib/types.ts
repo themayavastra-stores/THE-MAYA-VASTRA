@@ -9,7 +9,7 @@ export type Product = {
   colors: string[];
   sizes: string[];
   isEarlyAccess?: boolean;
-  launchDate?: Date;
+  launchDate?: string; // Storing as ISO string
 };
 
 export type OrderDetails = {

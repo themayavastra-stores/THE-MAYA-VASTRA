@@ -1,25 +1,38 @@
-import { mockProducts } from "@/lib/mock-data";
-import { notFound } from "next/navigation";
+"use client";
+
+import { notFound, useSearchParams } from "next/navigation";
 import OrderForm from "./OrderForm";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
+import type { Product } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default function OrderPage({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined };
-}) {
-  const productId = searchParams.productId as string;
-  const color = searchParams.color as string;
-  const size = searchParams.size as string;
+export default function OrderPage() {
+  const searchParams = useSearchParams();
+  const productId = searchParams.get('productId');
+  const color = searchParams.get('color');
+  const size = searchParams.get('size');
+  
+  const firestore = useFirestore();
+
+  const productRef = useMemoFirebase(() => {
+    if (!firestore || !productId) return null;
+    return doc(firestore, 'products', productId);
+  }, [firestore, productId]);
+  
+  const { data: product, isLoading } = useDoc<Product>(productRef);
 
   if (!productId || !color || !size) {
     notFound();
   }
-
-  const product = mockProducts.find((p) => p.id === productId);
+  
+  if (isLoading) {
+    return <OrderPageSkeleton />
+  }
 
   if (!product) {
     notFound();
@@ -65,4 +78,17 @@ export default function OrderPage({
         </div>
     </div>
   );
+}
+
+
+function OrderPageSkeleton() {
+    return (
+        <div className="container mx-auto max-w-5xl py-12">
+            <Skeleton className="h-12 w-1/2 mx-auto mb-8" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
+                <Skeleton className="h-64 w-full" />
+                <Skeleton className="h-96 w-full" />
+            </div>
+        </div>
+    )
 }

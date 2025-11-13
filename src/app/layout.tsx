@@ -4,6 +4,7 @@ import { AppProvider } from '@/providers/AppProvider';
 import { Toaster } from "@/components/ui/toaster"
 import MainLayout from '@/components/layout/MainLayout';
 import { cn } from '@/lib/utils';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'THE MAYA VASTRA',
@@ -25,10 +26,12 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body bg-background antialiased")}>
-        <AppProvider>
-          <MainLayout>{children}</MainLayout>
-          <Toaster />
-        </AppProvider>
+        <FirebaseClientProvider>
+          <AppProvider>
+            <MainLayout>{children}</MainLayout>
+            <Toaster />
+          </AppProvider>
+        </FirebaseClientProvider>
       </body>
     </html>
   );

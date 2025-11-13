@@ -1,11 +1,12 @@
 
 "use client";
 
-import * as React from "react";
+import React from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
+import { v4 as uuidv4 } from 'uuid';
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,7 @@ const formSchema = z.object({
   description: z.string().min(10, "Description is too short"),
   price: z.coerce.number().positive("Price must be positive"),
   category: z.string().min(2, "Category is required"),
+  code: z.string().min(1, "Product code is required"),
   colors: z.array(z.string().min(1, "Color name cannot be empty")).min(1, "At least one color is required"),
   sizes: z.array(z.string().min(1, "Size cannot be empty")).min(1, "At least one size is required"),
   images: z.record(z.array(z.string().url("Must be a valid URL")).min(1, "At least one image per color is required")),
@@ -47,6 +49,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
       description: product?.description ?? "",
       price: product?.price ?? 0,
       category: product?.category ?? "",
+      code: product?.code ?? `MV-${Date.now().toString().slice(-4)}`,
       colors: product?.colors ?? ["Black"],
       sizes: product?.sizes ?? ["S", "M", "L"],
       images: product?.images ?? { "Black": [""] }
@@ -65,14 +68,6 @@ export default function ProductForm({ product }: { product: Product | null }) {
   
   const watchedColors = form.watch("colors");
 
-  // This is a bit complex, but it syncs the `images` object with the `colors` array.
-  // When a color is added, it adds a key to `images`. When removed, it removes the key.
-  const { fields: imageFields, append: appendImage, remove: removeImage } = useFieldArray({
-    control: form.control,
-    name: `images.${watchedColors[0]}` // Hack to get useFieldArray to work with a record
-  });
-
-  // Sync images object with colors
   React.useEffect(() => {
     const currentImages = form.getValues("images");
     const newImages: Record<string, string[]> = {};
@@ -86,11 +81,11 @@ export default function ProductForm({ product }: { product: Product | null }) {
         changed = true;
       }
     });
-
-    if (Object.keys(newImages).length !== Object.keys(currentImages).length || Object.keys(newImages).some(key => !Object.keys(currentImages).includes(key))) {
+    
+    // Check if any color was removed
+    if (Object.keys(currentImages).length > watchedColors.length) {
         changed = true;
     }
-
 
     if (changed) {
         form.setValue("images", newImages);
@@ -99,7 +94,12 @@ export default function ProductForm({ product }: { product: Product | null }) {
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = isNew ? await addProduct(values) : await updateProduct(product.id, values);
+    const dataToSave = {
+        ...values,
+        id: isNew ? uuidv4() : product.id,
+    };
+
+    const result = isNew ? await addProduct(dataToSave) : await updateProduct(product.id, dataToSave);
 
     if (result.success) {
       toast({
@@ -107,6 +107,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
         description: `The product "${values.name}" has been saved.`,
       });
       router.push("/admin/products");
+      router.refresh(); // to reflect changes
     } else {
       toast({
         variant: "destructive",
@@ -222,6 +223,19 @@ export default function ProductForm({ product }: { product: Product | null }) {
                       <FormLabel>Price (INR)</FormLabel>
                       <FormControl>
                         <Input type="number" placeholder="1499" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="code"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Product Code</FormLabel>
+                      <FormControl>
+                        <Input placeholder="MV-TS-001" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

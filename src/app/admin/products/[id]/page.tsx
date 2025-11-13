@@ -1,17 +1,45 @@
+"use client";
+
 import ProductForm from "./ProductForm";
-import { mockProducts } from "@/lib/mock-data";
 import { notFound } from "next/navigation";
+import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
+import type { Product } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function EditProductPage({ params }: { params: { id: string } }) {
   const { id } = params;
   const isNew = id === 'new';
   
-  let product = null;
-  if (!isNew) {
-    product = mockProducts.find(p => p.id === id);
-    if (!product) {
-      notFound();
-    }
+  const firestore = useFirestore();
+
+  const productRef = useMemoFirebase(() => {
+    if (!firestore || isNew) return null;
+    return doc(firestore, "products", id);
+  }, [firestore, id, isNew]);
+
+  const { data: product, isLoading } = useDoc<Product>(productRef);
+
+  if (isLoading && !isNew) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-10 w-1/3" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-8">
+                <Skeleton className="h-48 w-full" />
+                <Skeleton className="h-64 w-full" />
+            </div>
+            <div className="lg:col-span-1 space-y-8">
+                <Skeleton className="h-48 w-full" />
+                <Skeleton className="h-64 w-full" />
+            </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!product && !isNew) {
+    notFound();
   }
 
   const title = isNew ? "Add New Product" : "Edit Product";

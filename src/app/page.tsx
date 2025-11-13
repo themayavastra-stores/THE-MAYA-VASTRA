@@ -1,5 +1,7 @@
+"use client";
+
 import { Button } from '@/components/ui/button';
-import { mockProducts, mockSiteSettings, mockCategories } from '@/lib/mock-data';
+import { mockSiteSettings, mockCategories } from '@/lib/mock-data';
 import Link from 'next/link';
 import ProductGrid from '@/components/products/ProductGrid';
 import { ArrowRight, Search } from 'lucide-react';
@@ -10,12 +12,48 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Badge } from '@/components/ui/badge';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import type { Product } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
   const { hero } = mockSiteSettings;
-  const regularProducts = mockProducts.filter(p => !p.isEarlyAccess);
-  const earlyAccessProducts = mockProducts.filter(p => p.isEarlyAccess);
+  const firestore = useFirestore();
+
+  const regularProductsQuery = useMemoFirebase(() => {
+      if (!firestore) return null;
+      return query(collection(firestore, "products"), where("isEarlyAccess", "!=", true));
+  }, [firestore]);
+
+  const earlyAccessProductsQuery = useMemoFirebase(() => {
+      if (!firestore) return null;
+      return query(collection(firestore, "products"), where("isEarlyAccess", "==", true));
+  }, [firestore]);
+
+  const { data: regularProducts, isLoading: isLoadingRegular } = useCollection<Product>(regularProductsQuery);
+  const { data: earlyAccessProducts, isLoading: isLoadingEarly } = useCollection<Product>(earlyAccessProductsQuery);
+
+  const ProductList = ({ products, isLoading }: { products: Product[] | null, isLoading: boolean }) => {
+    if (isLoading) {
+      return (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+          {[...Array(4)].map((_, i) => (
+             <CardSkeleton key={i} />
+          ))}
+        </div>
+      )
+    }
+    return <ProductGrid products={products || []} />;
+  }
+
+  const CardSkeleton = () => (
+    <div className="space-y-4">
+        <Skeleton className="h-[350px] w-full" />
+        <Skeleton className="h-6 w-3/4" />
+        <Skeleton className="h-8 w-1/2" />
+    </div>
+  )
 
 
   return (
@@ -60,16 +98,16 @@ export default function Home() {
             </DropdownMenu>
           </div>
         </div>
-        <ProductGrid products={regularProducts} />
+        <ProductList products={regularProducts} isLoading={isLoadingRegular} />
       </section>
 
-      {earlyAccessProducts.length > 0 && (
+      {(earlyAccessProducts && earlyAccessProducts.length > 0) || isLoadingEarly && (
         <section id="early-access" className="py-16">
           <div className="text-center mb-8">
             <h2 className="font-headline text-4xl text-purple-400">Early Access</h2>
             <p className="text-muted-foreground mt-2">Get exclusive access to our upcoming drops.</p>
           </div>
-          <ProductGrid products={earlyAccessProducts} />
+           <ProductList products={earlyAccessProducts} isLoading={isLoadingEarly} />
         </section>
       )}
     </div>

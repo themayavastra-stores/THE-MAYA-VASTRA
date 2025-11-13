@@ -4,6 +4,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Product, OrderDetails } from "@/lib/types";
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, doc } from "firebase/firestore";
+import { getSdks } from "@/firebase";
+import { initializeApp } from "firebase/app";
+import { firebaseConfig } from "@/firebase/config";
 
 const orderSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -45,11 +50,14 @@ export async function placeOrder(
 const productSchema = z.object({
     name: z.string().min(3),
     description: z.string().min(10),
-    price: z.number().positive(),
+    price: z.coerce.number().positive(),
     category: z.string().min(2),
     colors: z.array(z.string()).min(1),
     sizes: z.array(z.string()).min(1),
     images: z.record(z.array(z.string().url()).min(1)),
+    code: z.string().min(1),
+    isEarlyAccess: z.boolean().optional(),
+    launchDate: z.string().optional(),
 });
 
 
@@ -61,8 +69,11 @@ export async function addProduct(productData: unknown) {
         return { errors: validatedFields.error.flatten().fieldErrors };
     }
     
-    // In a real app, save to Firestore
-    console.log("Adding product:", validatedFields.data);
+    const { firestore } = getSdks(initializeApp(firebaseConfig));
+    const productsCollection = collection(firestore, 'products');
+    
+    await addDocumentNonBlocking(productsCollection, validatedFields.data);
+
     revalidatePath("/admin/products");
     revalidatePath("/");
     return { success: true };
@@ -76,8 +87,11 @@ export async function updateProduct(productId: string, productData: unknown) {
         return { errors: validatedFields.error.flatten().fieldErrors };
     }
     
-    // In a real app, update in Firestore
-    console.log("Updating product " + productId + ":", validatedFields.data);
+    const { firestore } = getSdks(initializeApp(firebaseConfig));
+    const productDoc = doc(firestore, 'products', productId);
+    
+    await updateDocumentNonBlocking(productDoc, validatedFields.data);
+    
     revalidatePath("/admin/products");
     revalidatePath(`/product/${productId}`);
     revalidatePath("/");
@@ -85,11 +99,12 @@ export async function updateProduct(productId: string, productData: unknown) {
 }
 
 export async function deleteProduct(productId: string) {
-    // In a real app, delete from Firestore
-    console.log("Deleting product", productId);
+    const { firestore } = getSdks(initializeApp(firebaseConfig));
+    const productDoc = doc(firestore, 'products', productId);
+    
+    await deleteDocumentNonBlocking(productDoc);
+    
     revalidatePath("/admin/products");
     revalidatePath("/");
     return { success: true };
 }
-
-    
