@@ -64,12 +64,14 @@ export default function ProductForm({ product }: { product: Product | null }) {
       images: { "Black": [""] }
     },
   });
+  
+  const [initialCode] = React.useState(isNew ? `MV-${Date.now().toString().slice(-4)}` : '');
 
   React.useEffect(() => {
     if (isNew && !form.getValues('code')) {
-      form.setValue('code', `MV-${Date.now().toString().slice(-4)}`);
+      form.setValue('code', initialCode);
     }
-  }, [isNew, form]);
+  }, [isNew, form, initialCode]);
 
 
   const { fields: colorFields, append: appendColor, remove: removeColor } = useFieldArray({
@@ -85,43 +87,52 @@ export default function ProductForm({ product }: { product: Product | null }) {
   const watchedColors = form.watch("colors");
 
   React.useEffect(() => {
-    const currentImages = form.getValues("images") || {};
+    const currentImages = { ...(form.getValues("images") || {}) };
     const newImages: Record<string, string[]> = {};
     let isChanged = false;
 
-    // Build the new images object based on current colors
+    // Ensure all watched colors have an entry
     watchedColors.forEach(color => {
-      newImages[color] = Array.isArray(currentImages[color]) ? currentImages[color] : [""];
+        newImages[color] = Array.isArray(currentImages[color]) && currentImages[color].length > 0 ? currentImages[color] : [""];
     });
 
-    // Check if the keys in newImages are different from currentImages
+    // Remove entries for colors that no longer exist
+    Object.keys(currentImages).forEach(color => {
+        if (!watchedColors.includes(color)) {
+            delete currentImages[color];
+            isChanged = true;
+        }
+    });
+    
+    // Compare keys and values to see if an update is needed
     const currentKeys = Object.keys(currentImages);
     const newKeys = Object.keys(newImages);
 
-    if (currentKeys.length !== newKeys.length || !currentKeys.every(key => newKeys.includes(key))) {
+    if (currentKeys.length !== newKeys.length || !currentKeys.every(k => newKeys.includes(k))) {
       isChanged = true;
     } else {
-        for (const key of newKeys) {
-            if (JSON.stringify(currentImages[key]) !== JSON.stringify(newImages[key])) {
-                isChanged = true;
-                break;
-            }
+      for(const key of newKeys) {
+        if (JSON.stringify(newImages[key]) !== JSON.stringify(currentImages[key])) {
+          isChanged = true;
+          break;
         }
+      }
     }
 
     if (isChanged) {
-      form.setValue("images", newImages);
+        form.setValue("images", newImages);
     }
+
   }, [watchedColors, form]);
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const dataToSave = {
         ...values,
-        id: isNew ? uuidv4() : product.id,
+        id: isNew ? uuidv4() : product!.id,
     };
 
-    const result = isNew ? await addProduct(dataToSave) : await updateProduct(product.id, dataToSave);
+    const result = isNew ? await addProduct(dataToSave) : await updateProduct(product!.id, dataToSave);
 
     if (result.success) {
       toast({
@@ -151,6 +162,11 @@ export default function ProductForm({ product }: { product: Product | null }) {
         newImages.splice(index, 1);
         form.setValue(`images.${color}`, newImages);
     }
+  }
+
+  const getImagesForColor = (color: string): string[] => {
+    const images = form.getValues(`images.${color}`);
+    return Array.isArray(images) ? images : [];
   }
 
   return (
@@ -201,7 +217,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
                     {watchedColors.map((color, colorIndex) => (
                       <div key={colorIndex} className="space-y-4 rounded-md border p-4">
                           <h3 className="font-medium text-lg">{color} Images</h3>
-                          {(form.getValues(`images.${color}`) || []).map((_, imgIndex) => (
+                          {getImagesForColor(color).map((_, imgIndex) => (
                               <FormField
                                   key={`${color}-${imgIndex}`}
                                   control={form.control}
@@ -213,7 +229,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
                                               <FormControl>
                                                   <Input placeholder="https://..." {...field} />
                                               </FormControl>
-                                              <Button type="button" variant="ghost" size="icon" onClick={() => removeImageFromColor(color, imgIndex)} disabled={(form.getValues(`images.${color}`) || []).length <= 1}>
+                                              <Button type="button" variant="ghost" size="icon" onClick={() => removeImageFromColor(color, imgIndex)} disabled={getImagesForColor(color).length <= 1}>
                                                   <Trash2 className="h-4 w-4 text-destructive"/>
                                               </Button>
                                           </div>
@@ -347,5 +363,3 @@ export default function ProductForm({ product }: { product: Product | null }) {
     </Form>
   );
 }
-
-    
