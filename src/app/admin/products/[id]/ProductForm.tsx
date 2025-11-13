@@ -87,40 +87,25 @@ export default function ProductForm({ product }: { product: Product | null }) {
   const watchedColors = form.watch("colors");
 
   React.useEffect(() => {
-    const currentImages = { ...(form.getValues("images") || {}) };
+    const currentImages = form.getValues("images") || {};
     const newImages: Record<string, string[]> = {};
     let isChanged = false;
 
-    // Ensure all watched colors have an entry
+    // Build new image map based on watched colors
     watchedColors.forEach(color => {
-        newImages[color] = Array.isArray(currentImages[color]) && currentImages[color].length > 0 ? currentImages[color] : [""];
-    });
-
-    // Remove entries for colors that no longer exist
-    Object.keys(currentImages).forEach(color => {
-        if (!watchedColors.includes(color)) {
-            delete currentImages[color];
-            isChanged = true;
-        }
+      newImages[color] = Array.isArray(currentImages[color]) && currentImages[color].length > 0 ? currentImages[color] : [""];
     });
     
-    // Compare keys and values to see if an update is needed
     const currentKeys = Object.keys(currentImages);
     const newKeys = Object.keys(newImages);
 
-    if (currentKeys.length !== newKeys.length || !currentKeys.every(k => newKeys.includes(k))) {
+    // Simple comparison to check if update is needed
+    if (JSON.stringify(currentKeys) !== JSON.stringify(newKeys) || JSON.stringify(currentImages) !== JSON.stringify(newImages)) {
       isChanged = true;
-    } else {
-      for(const key of newKeys) {
-        if (JSON.stringify(newImages[key]) !== JSON.stringify(currentImages[key])) {
-          isChanged = true;
-          break;
-        }
-      }
     }
 
     if (isChanged) {
-        form.setValue("images", newImages);
+        form.setValue("images", newImages, { shouldValidate: true });
     }
 
   }, [watchedColors, form]);
@@ -151,23 +136,22 @@ export default function ProductForm({ product }: { product: Product | null }) {
   }
 
   function addImageToColor(color: string) {
-    const images = form.getValues(`images.${color}`) || [];
-    form.setValue(`images.${color}`, [...images, ""]);
+    const images = getImagesForColor(color);
+    form.setValue(`images.${color}`, [...images, ""], { shouldValidate: true });
   }
-
+  
   function removeImageFromColor(color: string, index: number) {
-    const images = form.getValues(`images.${color}`) || [];
+    const images = getImagesForColor(color);
     if (images.length > 1) {
-        const newImages = [...images];
-        newImages.splice(index, 1);
-        form.setValue(`images.${color}`, newImages);
+        images.splice(index, 1);
+        form.setValue(`images.${color}`, images, { shouldValidate: true });
     }
   }
-
+  
   const getImagesForColor = (color: string): string[] => {
     const images = form.getValues(`images.${color}`);
-    return Array.isArray(images) ? images : [];
-  }
+    return Array.isArray(images) ? [...images] : [];
+  };
 
   return (
     <Form {...form}>

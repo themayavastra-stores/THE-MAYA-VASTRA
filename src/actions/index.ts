@@ -48,6 +48,7 @@ export async function placeOrder(
 }
 
 const productSchema = z.object({
+    id: z.string(),
     name: z.string().min(3),
     description: z.string().min(10),
     price: z.coerce.number().positive(),
@@ -70,9 +71,10 @@ export async function addProduct(productData: unknown) {
     }
     
     const { firestore } = getSdks(initializeApp(firebaseConfig));
-    const productsCollection = collection(firestore, 'products');
-    
-    await addDocumentNonBlocking(productsCollection, validatedFields.data);
+    const { id, ...data } = validatedFields.data;
+    const productDoc = doc(firestore, 'products', id);
+
+    await setDocumentNonBlocking(productDoc, data, { merge: false });
 
     revalidatePath("/admin/products");
     revalidatePath("/");
@@ -90,7 +92,10 @@ export async function updateProduct(productId: string, productData: unknown) {
     const { firestore } = getSdks(initializeApp(firebaseConfig));
     const productDoc = doc(firestore, 'products', productId);
     
-    await updateDocumentNonBlocking(productDoc, validatedFields.data);
+    // The 'id' should not be part of the data being updated in the document itself
+    const { id, ...dataToUpdate } = validatedFields.data;
+
+    await updateDocumentNonBlocking(productDoc, dataToUpdate);
     
     revalidatePath("/admin/products");
     revalidatePath(`/product/${productId}`);
