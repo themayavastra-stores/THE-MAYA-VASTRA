@@ -74,7 +74,7 @@ export default function ProductsPage() {
   return (
     <div className="container mx-auto px-4 pt-8 pb-16">
         <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-            <h2 className="font-display text-5xl text-primary">{mockSiteSettings.hero.title}</h2>
+            <h2 className="font-display text-3xl md:text-5xl text-primary">{mockSiteSettings.hero.title}</h2>
             <div className="flex items-center gap-2 w-full md:w-auto">
                 <div className="relative w-full md:max-w-xs">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -100,12 +100,10 @@ export default function ProductsPage() {
             </div>
         </div>
 
-      {latestProducts.length > 0 && (
-        <section id="drop-collection" className="py-8">
+      <section id="drop-collection" className="py-8">
             <p className="text-center text-muted-foreground mb-8">limited pieces are made</p>
             <ProductList products={latestProducts} isLoading={isLoading} />
         </section>
-      )}
 
       {latestProducts.length > 0 && restockedProducts.length > 0 && (
           <Separator className="my-12"/>
