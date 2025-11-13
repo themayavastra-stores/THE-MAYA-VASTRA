@@ -69,26 +69,32 @@ export default function ProductForm({ product }: { product: Product | null }) {
   const watchedColors = form.watch("colors");
 
   React.useEffect(() => {
-    const currentImages = form.getValues("images");
+    const currentImages = form.getValues("images") || {};
     const newImages: Record<string, string[]> = {};
-    let changed = false;
+    let isChanged = false;
 
+    // Build the new images object based on current colors
     watchedColors.forEach(color => {
-      if (currentImages[color]) {
-        newImages[color] = currentImages[color];
-      } else {
-        newImages[color] = [""];
-        changed = true;
-      }
+      newImages[color] = currentImages[color] || [""];
     });
-    
-    // Check if any color was removed
-    if (Object.keys(currentImages).length > watchedColors.length) {
-        changed = true;
+
+    // Check if the keys in newImages are different from currentImages
+    const currentKeys = Object.keys(currentImages);
+    const newKeys = Object.keys(newImages);
+
+    if (currentKeys.length !== newKeys.length || !currentKeys.every(key => newKeys.includes(key))) {
+      isChanged = true;
+    } else {
+        for (const key of newKeys) {
+            if (JSON.stringify(currentImages[key]) !== JSON.stringify(newImages[key])) {
+                isChanged = true;
+                break;
+            }
+        }
     }
 
-    if (changed) {
-        form.setValue("images", newImages);
+    if (isChanged) {
+      form.setValue("images", newImages);
     }
   }, [watchedColors, form]);
 
