@@ -1,3 +1,4 @@
+
 import type { User } from 'firebase/auth';
 
 export type Product = {
@@ -10,8 +11,6 @@ export type Product = {
   images: Record<string, string[]>; // { color: [url1, url2] }
   colors: string[];
   sizes: string[];
-  isEarlyAccess?: boolean;
-  launchDate?: string; // Storing as ISO string
 };
 
 export type OrderDetails = {
@@ -34,11 +33,5 @@ export type SiteSettings = {
     hero: {
         title: string;
         description: string;
-    },
-    earlyAccess: {
-        password: string;
-        launchDate: Date;
     }
 }
-
-    

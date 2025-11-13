@@ -82,7 +82,6 @@ export default function ProductsClient({ products }: { products: Product[] }) {
               <TableHead>Name</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Price</TableHead>
-              <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -95,13 +94,6 @@ export default function ProductsClient({ products }: { products: Product[] }) {
                   <Badge variant="outline">{product.category}</Badge>
                 </TableCell>
                 <TableCell>{formatPrice(product.price)}</TableCell>
-                <TableCell>
-                  {product.isEarlyAccess ? (
-                    <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 border-purple-500/30">Early Access</Badge>
-                  ) : (
-                    <Badge variant="secondary" className="bg-green-500/20 text-green-300 border-green-500/30">Live</Badge>
-                  )}
-                </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>

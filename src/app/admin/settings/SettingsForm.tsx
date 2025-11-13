@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -23,10 +24,6 @@ import type { SiteSettings } from "@/lib/types";
 const formSchema = z.object({
   heroTitle: z.string().min(3, "Title is too short"),
   heroDescription: z.string().min(10, "Description is too short"),
-  earlyAccessPassword: z.string().min(4, "Password must be at least 4 characters"),
-  earlyAccessLaunchDate: z.string().refine((val) => !isNaN(Date.parse(val)), {
-    message: "Invalid date format",
-  }),
 });
 
 export default function SettingsForm({ settings }: { settings: SiteSettings }) {
@@ -38,8 +35,6 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
     defaultValues: {
       heroTitle: settings.hero.title,
       heroDescription: settings.hero.description,
-      earlyAccessPassword: settings.earlyAccess.password,
-      earlyAccessLaunchDate: settings.earlyAccess.launchDate.toISOString().split('T')[0],
     },
   });
 
@@ -85,43 +80,6 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
                   <FormLabel>Hero Description</FormLabel>
                   <FormControl>
                     <Textarea placeholder="Ancient wisdom meets dystopian future..." {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Early Access Drop</CardTitle>
-            <CardDescription>
-              Configure the password and launch date for exclusive product drops.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <FormField
-              control={form.control}
-              name="earlyAccessPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Access Password</FormLabel>
-                  <FormControl>
-                    <Input placeholder="MAYA" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="earlyAccessLaunchDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Launch Date</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

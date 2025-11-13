@@ -1,3 +1,4 @@
+
 import type { Product } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
@@ -31,7 +32,6 @@ export const mockProducts: Product[] = [
     },
     colors: ['Black', 'Purple'],
     sizes: ['S', 'M', 'L', 'XL'],
-    isEarlyAccess: false,
   },
   {
     id: '3',
@@ -48,9 +48,9 @@ export const mockProducts: Product[] = [
   },
   {
     id: '4',
-    code: 'MV-HD-002-EA',
+    code: 'MV-HD-002',
     name: 'Astra Protocol Hoodie',
-    description: 'Early Access: The Astra Protocol Hoodie, encoded with luminescent patterns that react to UV light. A statement piece for the initiated.',
+    description: 'The Astra Protocol Hoodie, encoded with luminescent patterns that react to UV light. A statement piece for the initiated.',
     price: 3499,
     category: 'Hoodies',
     images: {
@@ -58,8 +58,6 @@ export const mockProducts: Product[] = [
     },
     colors: ['Purple'],
     sizes: ['L', 'XL'],
-    isEarlyAccess: true,
-    launchDate: new Date('2024-11-20T00:00:00Z').toISOString(),
   }
 ];
 
@@ -67,10 +65,8 @@ export const mockCategories = [
     { id: '1', name: 'All'},
     { id: '2', name: 'T-Shirts'},
     { id: '3', name: 'Hoodies'},
-    { id: '4', name: 'Early Access'},
 ]
 
 export const mockSiteSettings = {
     hero: { title: "DROP 1: CYBER-VEDA", description: "Ancient wisdom meets dystopian future. Limited pieces available for those who seek." },
-    earlyAccess: { password: "MAYA", launchDate: new Date("2024-11-20T00:00:00Z") }
 };

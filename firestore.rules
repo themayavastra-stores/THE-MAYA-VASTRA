@@ -1,9 +1,10 @@
+
 /**
  * @fileoverview Firestore Security Rules for Maya Vastra e-commerce platform.
  *
  * Core Philosophy:
  * This ruleset enforces a user-ownership model for user accounts and their associated data (orders, order items).
- * Products, categories, and product launches are publicly readable but require authentication for modifications.
+ * Products and categories are publicly readable but require authentication for modifications.
  *
  * Data Structure:
  * - /products/{productId}: Public product catalog.
@@ -11,11 +12,10 @@
  * - /users/{userId}/orders/{orderId}: Orders associated with a specific user.
  * - /users/{userId}/orders/{orderId}/orderItems/{orderItemId}: Items within an order.
  * - /categories/{categoryId}: Public list of product categories.
- * - /productLaunches/{productLaunchId}: Public list of product launch events.
  *
  * Key Security Decisions:
  * - Users can only read and write their own user data, orders, and order items.
- * - Products, categories, and product launches are publicly readable. Only authenticated users can create, update, or delete these.
+ * - Products and categories are publicly readable. Only authenticated users can create, update, or delete these.
  * - Listing of all users is disallowed to prevent unauthorized data access.
  *
  * Denormalization for Authorization:
@@ -102,23 +102,6 @@ service cloud.firestore {
       allow create: if isSignedIn();
       allow update: if isSignedIn() && resource.data.id == categoryId;
       allow delete: if isSignedIn() && resource.data.id == categoryId;
-    }
-
-    /**
-     * @description Allows anyone to read product launch information, but only authenticated users can create, update, or delete product launches.
-     * @path /productLaunches/{productLaunchId}
-     * @allow (get, list): if true
-     * @allow (create): if isSignedIn()
-     * @allow (update, delete): if isSignedIn()
-     * @deny  (create): if !isSignedIn()
-     * @deny  (update, delete): if !isSignedIn()
-     * @principle Allows public read access to product launch information while restricting write access to authenticated users.
-     */
-    match /productLaunches/{productLaunchId} {
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource.data.id == productLaunchId;
-      allow delete: if isSignedIn() && resource.data.id == productLaunchId;
     }
   }
 
