@@ -1,3 +1,5 @@
+"use client";
+
 import ProductsClient from "./ProductsClient";
 import { mockProducts } from "@/lib/mock-data";
 
