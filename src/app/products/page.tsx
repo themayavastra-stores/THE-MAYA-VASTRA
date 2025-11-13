@@ -100,18 +100,21 @@ export default function ProductsPage() {
             </div>
         </div>
 
-      <section id="latest-collection" className="py-8">
-        <h2 className="font-headline text-4xl text-purple-400 mb-8">Latest Collection</h2>
-        <ProductList products={latestProducts} isLoading={isLoading} />
-      </section>
-
       {restockedProducts.length > 0 && (
         <section id="restocked-collection" className="py-8">
-            <Separator className="my-12"/>
             <h2 className="font-headline text-4xl text-purple-400 mb-8">Restocked</h2>
             <ProductList products={restockedProducts} isLoading={isLoading} />
         </section>
       )}
+
+      {latestProducts.length > 0 && restockedProducts.length > 0 && (
+          <Separator className="my-12"/>
+      )}
+
+      <section id="latest-collection" className="py-8">
+        <h2 className="font-headline text-4xl text-purple-400 mb-8">Latest Collection</h2>
+        <ProductList products={latestProducts} isLoading={isLoading} />
+      </section>
 
     </div>
   );
