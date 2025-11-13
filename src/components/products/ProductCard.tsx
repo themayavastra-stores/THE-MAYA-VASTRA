@@ -10,8 +10,21 @@ type ProductCardProps = {
   product: Product;
 };
 
+// Function to check for a valid image URL
+const isValidImageUrl = (url: string) => {
+    if (!url || typeof url !== 'string') return false;
+    // Simple check for common image extensions or base64 data
+    return /\.(jpeg|jpg|gif|png|webp)$/i.test(url) || url.startsWith('data:image') || url.includes('images.unsplash.com');
+};
+
+
 export default function ProductCard({ product }: ProductCardProps) {
-  const primaryImage = product.images[product.colors[0]][0];
+  let primaryImage = product.images[product.colors[0]]?.[0];
+
+  if (!isValidImageUrl(primaryImage)) {
+    primaryImage = "https://picsum.photos/seed/placeholder/400/500";
+  }
+
 
   return (
     <Card className="w-full overflow-hidden group border-muted hover:border-primary transition-all duration-300 transform hover:-translate-y-1">
