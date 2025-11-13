@@ -21,7 +21,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             {showMainContent && (
                 <>
                     <Header />
-                    <main className="relative z-10">{children}</main>
+                    <main>{children}</main>
                     <Footer />
                 </>
             )}
