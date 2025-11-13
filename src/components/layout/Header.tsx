@@ -12,13 +12,12 @@ export default function Header() {
               THE MAYA VASTRA
             </span>
           </Link>
-          <Link href="https://instagram.com/themayavastra" target="_blank" rel="noopener noreferrer" className="hidden md:flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary">
-            <Instagram className="h-5 w-5" />
-            themayavastra
-          </Link>
         </div>
         
         <div className="flex items-center gap-4">
+          <Link href="https://instagram.com/themayavastra" target="_blank" rel="noopener noreferrer" className="hidden md:flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary">
+            <Instagram className="h-5 w-5" />
+          </Link>
           <LoginButton />
         </div>
       </div>
