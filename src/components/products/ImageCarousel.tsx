@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -15,6 +16,17 @@ import Image from "next/image"
 type ImageCarouselProps = {
   images: string[],
   alt: string
+}
+
+// Function to check for a valid image URL
+const isValidImageUrl = (url: string) => {
+    if (!url || typeof url !== 'string') return false;
+    // Simple check for common image extensions or base64 data, plus known good hosts
+    return /\.(jpeg|jpg|gif|png|webp)$/i.test(url) || url.startsWith('data:image') || url.includes('images.unsplash.com') || url.includes('picsum.photos') || url.includes('firebasestorage.googleapis.com');
+};
+
+const getSafeImage = (url: string) => {
+    return isValidImageUrl(url) ? url : "https://picsum.photos/seed/placeholder/400/500";
 }
 
 export function ImageCarousel({ images, alt }: ImageCarouselProps) {
@@ -37,6 +49,8 @@ export function ImageCarousel({ images, alt }: ImageCarouselProps) {
     })
   }, [api])
 
+  const safeImages = images.map(getSafeImage);
+
   return (
     <div>
       <Carousel
@@ -47,7 +61,7 @@ export function ImageCarousel({ images, alt }: ImageCarouselProps) {
         onMouseLeave={plugin.current.reset}
       >
         <CarouselContent>
-          {images.map((src, index) => (
+          {safeImages.map((src, index) => (
             <CarouselItem key={index}>
                 <AspectRatioCard>
                     <Image 
@@ -63,7 +77,7 @@ export function ImageCarousel({ images, alt }: ImageCarouselProps) {
         </CarouselContent>
       </Carousel>
       <div className="py-2 flex justify-center gap-2">
-        {images.map((_, i) => (
+        {safeImages.map((_, i) => (
           <button
             key={i}
             onClick={() => api?.scrollTo(i)}
