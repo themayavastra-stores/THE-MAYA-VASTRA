@@ -8,12 +8,23 @@ import {
   setDocumentNonBlocking,
   deleteDocumentNonBlocking,
   updateDocumentNonBlocking,
+  addDocumentNonBlocking,
 } from "@/firebase/non-blocking-updates";
-import { doc } from "firebase/firestore";
-import { getSdks, initializeFirebase } from "@/firebase";
+import { doc, collection, getFirestore } from "firebase/firestore";
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { firebaseConfig } from "@/firebase/config";
 
-// Initialize Firebase services once and share across actions
-const { firestore } = initializeFirebase();
+
+// This is a temporary server-side initialization of Firebase.
+// In a real-world scenario, you would use the Firebase Admin SDK for server-side operations.
+// However, to keep things simple and client-focused for this prototype,
+// we are using the client SDK on the server, which is generally not recommended for production.
+function getDb() {
+    if (!getApps().length) {
+        initializeApp(firebaseConfig);
+    }
+    return getFirestore(getApp());
+}
 
 
 const orderSchema = z.object({
@@ -79,9 +90,12 @@ export async function addProduct(productData: unknown) {
   }
 
   const { id, ...data } = validatedFields.data;
-  const productDoc = doc(firestore, "products", id);
-
-  setDocumentNonBlocking(productDoc, data, { merge: false });
+  const db = getDb();
+  
+  const productsCollection = collection(db, "products");
+  
+  // For a new product, we let Firestore generate the ID by using addDocumentNonBlocking
+  addDocumentNonBlocking(productsCollection, data);
 
   revalidatePath("/admin/products");
   revalidatePath("/");
@@ -98,9 +112,11 @@ export async function updateProduct(productId: string, productData: unknown) {
     );
     return { errors: validatedFields.error.flatten().fieldErrors };
   }
+  
+  const db = getDb();
+  const productDoc = doc(db, "products", productId);
 
-  const productDoc = doc(firestore, "products", productId);
-
+  // The id is already used to create the doc ref, so we don't need it in the data
   const { id, ...dataToUpdate } = validatedFields.data;
 
   updateDocumentNonBlocking(productDoc, dataToUpdate);
@@ -112,7 +128,8 @@ export async function updateProduct(productId: string, productData: unknown) {
 }
 
 export async function deleteProduct(productId: string) {
-  const productDoc = doc(firestore, "products", productId);
+  const db = getDb();
+  const productDoc = doc(db, "products", productId);
 
   await deleteDocumentNonBlocking(productDoc);
 
