@@ -1,6 +1,7 @@
 
 "use client";
 
+import * as React from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -86,9 +87,10 @@ export default function ProductForm({ product }: { product: Product | null }) {
       }
     });
 
-    if (Object.keys(newImages).length !== Object.keys(currentImages).length) {
+    if (Object.keys(newImages).length !== Object.keys(currentImages).length || Object.keys(newImages).some(key => !Object.keys(currentImages).includes(key))) {
         changed = true;
     }
+
 
     if (changed) {
         form.setValue("images", newImages);
@@ -309,6 +311,3 @@ export default function ProductForm({ product }: { product: Product | null }) {
     </Form>
   );
 }
-
-
-    
