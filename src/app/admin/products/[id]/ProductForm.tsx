@@ -44,17 +44,33 @@ export default function ProductForm({ product }: { product: Product | null }) {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: product?.name ?? "",
-      description: product?.description ?? "",
-      price: product?.price ?? 0,
-      category: product?.category ?? "",
-      code: product?.code ?? `MV-${Date.now().toString().slice(-4)}`,
-      colors: product?.colors ?? ["Black"],
-      sizes: product?.sizes ?? ["S", "M", "L"],
-      images: product?.images ?? { "Black": [""] }
+    defaultValues: product ? {
+        name: product.name,
+        description: product.description,
+        price: product.price,
+        category: product.category,
+        code: product.code,
+        colors: product.colors,
+        sizes: product.sizes,
+        images: product.images,
+    } : {
+      name: "",
+      description: "",
+      price: 0,
+      category: "",
+      code: "", // Will be set in useEffect for new products
+      colors: ["Black"],
+      sizes: ["S", "M", "L"],
+      images: { "Black": [""] }
     },
   });
+
+  React.useEffect(() => {
+    if (isNew && !form.getValues('code')) {
+      form.setValue('code', `MV-${Date.now().toString().slice(-4)}`);
+    }
+  }, [isNew, form]);
+
 
   const { fields: colorFields, append: appendColor, remove: removeColor } = useFieldArray({
     control: form.control,
@@ -75,7 +91,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
 
     // Build the new images object based on current colors
     watchedColors.forEach(color => {
-      newImages[color] = currentImages[color] || [""];
+      newImages[color] = Array.isArray(currentImages[color]) ? currentImages[color] : [""];
     });
 
     // Check if the keys in newImages are different from currentImages
@@ -331,3 +347,5 @@ export default function ProductForm({ product }: { product: Product | null }) {
     </Form>
   );
 }
+
+    
