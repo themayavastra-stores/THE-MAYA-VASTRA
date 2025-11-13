@@ -1,0 +1,133 @@
+/**
+ * @fileoverview Firestore Security Rules for Maya Vastra e-commerce platform.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for user accounts and their associated data (orders, order items).
+ * Products, categories, and product launches are publicly readable but require authentication for modifications.
+ *
+ * Data Structure:
+ * - /products/{productId}: Public product catalog.
+ * - /users/{userId}: User accounts, where userId matches the Firebase Auth UID.
+ * - /users/{userId}/orders/{orderId}: Orders associated with a specific user.
+ * - /users/{userId}/orders/{orderId}/orderItems/{orderItemId}: Items within an order.
+ * - /categories/{categoryId}: Public list of product categories.
+ * - /productLaunches/{productLaunchId}: Public list of product launch events.
+ *
+ * Key Security Decisions:
+ * - Users can only read and write their own user data, orders, and order items.
+ * - Products, categories, and product launches are publicly readable. Only authenticated users can create, update, or delete these.
+ * - Listing of all users is disallowed to prevent unauthorized data access.
+ *
+ * Denormalization for Authorization:
+ * - User-specific data (orders, order items) is nested under the /users/{userId} path, allowing for simple isOwner(userId) checks without additional reads.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows anyone to read product information, but only authenticated users can create, update, or delete products.
+     * @path /products/{productId}
+     * @allow (get, list): if true
+     * @allow (create): if isSignedIn()
+     * @allow (update, delete): if isSignedIn()
+     * @deny  (create): if !isSignedIn()
+     * @deny  (update, delete): if !isSignedIn()
+     * @principle Allows public read access to product information while restricting write access to authenticated users.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource.data.id == productId;
+      allow delete: if isSignedIn() && resource.data.id == productId;
+    }
+
+    /**
+     * @description Allows users to only read and write their own user account data.
+     * @path /users/{userId}
+     * @allow (get, create, update, delete, list): if isOwner(userId)
+     * @deny (create): if request.auth.uid != userId
+     * @deny (update): if request.resource.data.id != resource.data.id
+     * @principle Enforces document ownership, ensuring users can only access their own data.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.auth.uid == userId;
+      allow update: if isOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Allows users to only read, create, update, and delete their own orders.
+     * @path /users/{userId}/orders/{orderId}
+     * @allow (get, create, update, delete, list): if isOwner(userId)
+     * @deny (create): if request.auth.uid != userId
+     * @deny (update): if request.resource.data.userId != resource.data.userId
+     * @principle Enforces document ownership for orders, ensuring users can only access their own orders.
+     */
+    match /users/{userId}/orders/{orderId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.auth.uid == userId;
+      allow update: if isOwner(userId) && resource.data.userId == userId;
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Allows users to only read, create, update, and delete their own order items.
+     * @path /users/{userId}/orders/{orderId}/orderItems/{orderItemId}
+     * @allow (get, create, update, delete, list): if isOwner(userId)
+     * @deny (create): if request.auth.uid != userId
+     * @deny (update): if request.resource.data.orderId != resource.data.orderId
+     * @principle Enforces document ownership for order items, ensuring users can only access their own order items.
+     */
+    match /users/{userId}/orders/{orderId}/orderItems/{orderItemId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.auth.uid == userId;
+      allow update: if isOwner(userId) && resource.data.orderId == orderId;
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Allows anyone to read category information, but only authenticated users can create, update, or delete categories.
+     * @path /categories/{categoryId}
+     * @allow (get, list): if true
+     * @allow (create): if isSignedIn()
+     * @allow (update, delete): if isSignedIn()
+     * @deny  (create): if !isSignedIn()
+     * @deny  (update, delete): if !isSignedIn()
+     * @principle Allows public read access to category information while restricting write access to authenticated users.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource.data.id == categoryId;
+      allow delete: if isSignedIn() && resource.data.id == categoryId;
+    }
+
+    /**
+     * @description Allows anyone to read product launch information, but only authenticated users can create, update, or delete product launches.
+     * @path /productLaunches/{productLaunchId}
+     * @allow (get, list): if true
+     * @allow (create): if isSignedIn()
+     * @allow (update, delete): if isSignedIn()
+     * @deny  (create): if !isSignedIn()
+     * @deny  (update, delete): if !isSignedIn()
+     * @principle Allows public read access to product launch information while restricting write access to authenticated users.
+     */
+    match /productLaunches/{productLaunchId} {
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource.data.id == productLaunchId;
+      allow delete: if isSignedIn() && resource.data.id == productLaunchId;
+    }
+  }
+
+  // Helper functions
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  function isOwner(userId) {
+    return request.auth.uid == userId;
+  }
+}

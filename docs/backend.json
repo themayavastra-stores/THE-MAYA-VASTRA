@@ -1,0 +1,400 @@
+{
+  "entities": {
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product in the Maya Vastra e-commerce system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the product."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the product in Rupees."
+        },
+        "colors": {
+          "type": "array",
+          "description": "Available colors for the product.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Available sizes for the product.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "imageUrls": {
+          "type": "array",
+          "description": "URLs of the product images.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "productCode": {
+          "type": "string",
+          "description": "Unique product code for easy identification and search."
+        },
+        "categoryIds": {
+          "type": "array",
+          "description": "References to Categories. (Relationship: Category N:N Product)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "colors",
+        "sizes",
+        "imageUrls",
+        "productCode"
+      ]
+    },
+    "UserAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAccount",
+      "type": "object",
+      "description": "Represents a user account within the Maya Vastra e-commerce system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user account."
+        },
+        "googleId": {
+          "type": "string",
+          "description": "The user's unique ID from Google's authentication system."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "shippingAddress": {
+          "type": "string",
+          "description": "The user's default shipping address."
+        },
+        "city": {
+          "type": "string",
+          "description": "The user's city."
+        },
+        "state": {
+          "type": "string",
+          "description": "The user's state."
+        },
+        "pinCode": {
+          "type": "string",
+          "description": "The user's pin code."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's phone number."
+        }
+      },
+      "required": [
+        "id",
+        "googleId",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order placed by a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserAccount. (Relationship: UserAccount 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date and time when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount of the order in Rupees."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "description": "Shipping address for the order."
+        },
+        "orderItems": {
+          "type": "array",
+          "description": "List of items included in the order.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the order."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "shippingAddress",
+        "orderItems"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents an item within an order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order item."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to Order. (Relationship: Order 1:N OrderItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to Product. (Relationship: Product 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the product in the order item."
+        },
+        "size": {
+          "type": "string",
+          "description": "Size of the product ordered."
+        },
+        "color": {
+          "type": "string",
+          "description": "Color of the product ordered."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "productId",
+        "quantity",
+        "size",
+        "color"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a product category.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the category."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the category."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the category."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "ProductLaunch": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ProductLaunch",
+      "type": "object",
+      "description": "Represents a scheduled product launch event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the launch event."
+        },
+        "launchDate": {
+          "type": "string",
+          "description": "The date and time of the product launch.",
+          "format": "date-time"
+        },
+        "password": {
+          "type": "string",
+          "description": "Password required to access the early access launch."
+        },
+        "productIds": {
+          "type": "array",
+          "description": "References to Products included in the launch. (Relationship: ProductLaunch 1:N Product)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "heroTitle": {
+          "type": "string",
+          "description": "Title displayed in the hero section for the launch."
+        },
+        "heroDescription": {
+          "type": "string",
+          "description": "Description displayed in the hero section for the launch."
+        }
+      },
+      "required": [
+        "id",
+        "launchDate",
+        "password",
+        "heroTitle",
+        "heroDescription"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product information, including name, description, price, colors, sizes, image URLs, product code, and category IDs.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "Unique identifier for the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserAccount",
+          "schema": {
+            "$ref": "#/backend/entities/UserAccount"
+          },
+          "description": "Stores user account information. The userId is equal to the Firebase Auth UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user.  This matches the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information associated with a user. The userId is equal to the Firebase Auth UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user.  This matches the Firebase Auth UID."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Stores order items associated with an order.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user. This matches the Firebase Auth UID."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "Unique identifier for the order item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores product categories.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "Unique identifier for the category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/productLaunches/{productLaunchId}",
+        "definition": {
+          "entityName": "ProductLaunch",
+          "schema": {
+            "$ref": "#/backend/entities/ProductLaunch"
+          },
+          "description": "Stores product launch event details.",
+          "params": [
+            {
+              "name": "productLaunchId",
+              "description": "Unique identifier for the product launch event."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support Maya Vastra's e-commerce platform, focusing on product management, user accounts, orders, categories, and product launches. It emphasizes authorization independence and clear security rules, avoiding hierarchical authorization dependencies. The structure incorporates denormalization for authorization and structural segregation for homogenous security posture. Path-based ownership is used where applicable.\n\n- **Products Collection:** Stores product details with category IDs for referencing product categories.\n- **User Accounts Collection:** Stores user profile information. Orders are stored as a subcollection under each user account for easy retrieval.\n- **Categories Collection:** Stores product categories.\n- **Orders:** Orders are stored as subcollections of UserAccounts (`/users/{userId}/orders/{orderId}`). This enables clear, path-based ownership for straightforward security rules.\n- **Order Items:** OrderItems are stored as subcollections of Orders (`/users/{userId}/orders/{orderId}/orderItems/{orderItemId}`). This maintains a clear hierarchy.\n- **Product Launches:** Stores scheduled product launch events, which dictate the visibility of products before their official release.\n\n**Authorization Independence:**\n\n-   The use of path-based ownership for user-related data (orders and order items) ensures that authorization rules can be written based on the path and the `request.auth.uid`, without needing to read parent documents.\n\n**QAPs (Rules are not Filters):**\n\n-   The segregation of data into separate collections based on entity type and ownership (e.g., `products`, `users/{userId}/orders`) ensures that list operations can be secured effectively.  Rules can be written to only allow listing products, orders, or categories without the need to filter based on data content."
+  }
+}
