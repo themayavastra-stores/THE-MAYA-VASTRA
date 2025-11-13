@@ -1,3 +1,4 @@
+
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -48,6 +49,7 @@ const productSchema = z.object({
     category: z.string().min(2),
     colors: z.array(z.string()).min(1),
     sizes: z.array(z.string()).min(1),
+    images: z.record(z.array(z.string().url()).min(1)),
 });
 
 
@@ -55,6 +57,7 @@ export async function addProduct(productData: unknown) {
     const validatedFields = productSchema.safeParse(productData);
 
     if (!validatedFields.success) {
+        console.error("Validation errors:", validatedFields.error.flatten().fieldErrors);
         return { errors: validatedFields.error.flatten().fieldErrors };
     }
     
@@ -69,6 +72,7 @@ export async function updateProduct(productId: string, productData: unknown) {
     const validatedFields = productSchema.safeParse(productData);
 
     if (!validatedFields.success) {
+        console.error("Validation errors:", validatedFields.error.flatten().fieldErrors);
         return { errors: validatedFields.error.flatten().fieldErrors };
     }
     
@@ -87,3 +91,5 @@ export async function deleteProduct(productId: string) {
     revalidatePath("/");
     return { success: true };
 }
+
+    

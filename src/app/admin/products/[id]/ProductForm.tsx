@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm, useFieldArray } from "react-hook-form";
@@ -8,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -21,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@/lib/types";
 import { addProduct, updateProduct } from "@/actions";
 import { PlusCircle, Trash2 } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 const formSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -29,6 +31,7 @@ const formSchema = z.object({
   category: z.string().min(2, "Category is required"),
   colors: z.array(z.string().min(1, "Color name cannot be empty")).min(1, "At least one color is required"),
   sizes: z.array(z.string().min(1, "Size cannot be empty")).min(1, "At least one size is required"),
+  images: z.record(z.array(z.string().url("Must be a valid URL")).min(1, "At least one image per color is required")),
 });
 
 export default function ProductForm({ product }: { product: Product | null }) {
@@ -43,8 +46,9 @@ export default function ProductForm({ product }: { product: Product | null }) {
       description: product?.description ?? "",
       price: product?.price ?? 0,
       category: product?.category ?? "",
-      colors: product?.colors ?? [""],
-      sizes: product?.sizes ?? [""],
+      colors: product?.colors ?? ["Black"],
+      sizes: product?.sizes ?? ["S", "M", "L"],
+      images: product?.images ?? { "Black": [""] }
     },
   });
 
@@ -57,6 +61,40 @@ export default function ProductForm({ product }: { product: Product | null }) {
     control: form.control,
     name: "sizes"
   });
+  
+  const watchedColors = form.watch("colors");
+
+  // This is a bit complex, but it syncs the `images` object with the `colors` array.
+  // When a color is added, it adds a key to `images`. When removed, it removes the key.
+  const { fields: imageFields, append: appendImage, remove: removeImage } = useFieldArray({
+    control: form.control,
+    name: `images.${watchedColors[0]}` // Hack to get useFieldArray to work with a record
+  });
+
+  // Sync images object with colors
+  React.useEffect(() => {
+    const currentImages = form.getValues("images");
+    const newImages: Record<string, string[]> = {};
+    let changed = false;
+
+    watchedColors.forEach(color => {
+      if (currentImages[color]) {
+        newImages[color] = currentImages[color];
+      } else {
+        newImages[color] = [""];
+        changed = true;
+      }
+    });
+
+    if (Object.keys(newImages).length !== Object.keys(currentImages).length) {
+        changed = true;
+    }
+
+    if (changed) {
+        form.setValue("images", newImages);
+    }
+  }, [watchedColors, form]);
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const result = isNew ? await addProduct(values) : await updateProduct(product.id, values);
@@ -73,6 +111,20 @@ export default function ProductForm({ product }: { product: Product | null }) {
         title: "Error",
         description: "Something went wrong. Please try again.",
       });
+    }
+  }
+
+  function addImageToColor(color: string) {
+    const images = form.getValues(`images.${color}`) || [];
+    form.setValue(`images.${color}`, [...images, ""]);
+  }
+
+  function removeImageFromColor(color: string, index: number) {
+    const images = form.getValues(`images.${color}`) || [];
+    if (images.length > 1) {
+        const newImages = [...images];
+        newImages.splice(index, 1);
+        form.setValue(`images.${color}`, newImages);
     }
   }
 
@@ -117,11 +169,39 @@ export default function ProductForm({ product }: { product: Product | null }) {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Images</CardTitle>
+                    <CardTitle>Product Images</CardTitle>
+                    <CardDescription>Add image URLs for each product color. The first image will be the main display image.</CardDescription>
                 </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">Image upload will be available here. For each color, you can add multiple images.</p>
-                    {/* Image upload fields would go here */}
+                <CardContent className="space-y-6">
+                    {watchedColors.map((color, colorIndex) => (
+                      <div key={colorIndex} className="space-y-4 rounded-md border p-4">
+                          <h3 className="font-medium text-lg">{color} Images</h3>
+                          {(form.getValues(`images.${color}`) || []).map((_, imgIndex) => (
+                              <FormField
+                                  key={`${color}-${imgIndex}`}
+                                  control={form.control}
+                                  name={`images.${color}.${imgIndex}`}
+                                  render={({ field }) => (
+                                      <FormItem>
+                                          <FormLabel>Image URL {imgIndex + 1}</FormLabel>
+                                          <div className="flex items-center gap-2">
+                                              <FormControl>
+                                                  <Input placeholder="https://..." {...field} />
+                                              </FormControl>
+                                              <Button type="button" variant="ghost" size="icon" onClick={() => removeImageFromColor(color, imgIndex)} disabled={(form.getValues(`images.${color}`) || []).length <= 1}>
+                                                  <Trash2 className="h-4 w-4 text-destructive"/>
+                                              </Button>
+                                          </div>
+                                          <FormMessage />
+                                      </FormItem>
+                                  )}
+                              />
+                          ))}
+                          <Button type="button" variant="outline" size="sm" onClick={() => addImageToColor(color)}>
+                            <PlusCircle className="mr-2 h-4 w-4" /> Add Another Image
+                          </Button>
+                      </div>
+                    ))}
                 </CardContent>
             </Card>
           </div>
@@ -190,6 +270,8 @@ export default function ProductForm({ product }: { product: Product | null }) {
                         </Button>
                     </div>
 
+                     <Separator />
+
                      <div>
                         <FormLabel>Sizes</FormLabel>
                         {sizeFields.map((field, index) => (
@@ -227,3 +309,6 @@ export default function ProductForm({ product }: { product: Product | null }) {
     </Form>
   );
 }
+
+
+    
