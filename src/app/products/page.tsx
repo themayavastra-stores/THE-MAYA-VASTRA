@@ -73,9 +73,9 @@ export default function ProductsPage() {
 
 
   return (
-    <>
+    <div className="relative bg-transparent min-h-screen">
       <MatrixBackground />
-      <div className="container mx-auto px-4 pt-8 pb-16">
+      <div className="relative z-10 container mx-auto px-4 pt-8 pb-16">
           <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
               <h2 className="font-display text-3xl md:text-5xl text-primary">{mockSiteSettings.hero.title}</h2>
               <div className="flex items-center gap-2 w-full md:w-auto">
@@ -114,12 +114,11 @@ export default function ProductsPage() {
 
         {restockedProducts.length > 0 && (
           <section id="restocked-collection" className="py-8">
-            <h2 className="font-headline text-4xl text-purple-400 mb-8">Restocked</h2>
-            <ProductList products={restockedProducts} isLoading={isLoading} />
+             <ProductList products={restockedProducts} isLoading={isLoading} />
           </section>
         )}
 
       </div>
-    </>
+    </div>
   );
 }
