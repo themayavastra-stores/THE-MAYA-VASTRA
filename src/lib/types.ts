@@ -1,3 +1,5 @@
+import type { User } from 'firebase/auth';
+
 export type Product = {
   id: string;
   code: string;
@@ -23,11 +25,8 @@ export type OrderDetails = {
   phone: string;
 };
 
-export type UserProfile = {
-  uid: string;
-  email: string | null;
-  displayName: string | null;
-  photoURL: string | null;
+// This now extends the Firebase User type
+export type UserProfile = User & {
   lastOrderDetails?: OrderDetails;
 };
 
@@ -41,3 +40,5 @@ export type SiteSettings = {
         launchDate: Date;
     }
 }
+
+    

@@ -13,8 +13,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LayoutDashboard, LogIn, LogOut } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useAuth, useUser } from "@/firebase";
+import { initiateGoogleSignIn, initiateSignOut } from "@/firebase/non-blocking-login";
 
 const GoogleIcon = () => (
     <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
@@ -23,24 +23,19 @@ const GoogleIcon = () => (
 );
 
 export default function LoginButton() {
-  const { user, setUser, loading } = useApp();
-  const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
 
   const handleLogin = () => {
-    // Mock login
-    setUser({
-      uid: "12345",
-      displayName: "Maya User",
-      email: "maya.user@example.com",
-      photoURL: userAvatar?.imageUrl ?? "",
-    });
+    initiateGoogleSignIn(auth);
   };
 
   const handleLogout = () => {
-    setUser(null);
+    initiateSignOut(auth);
   };
 
-  if (loading) {
+  if (isUserLoading) {
     return <Button variant="ghost" className="w-28 h-10 animate-pulse bg-muted"></Button>;
   }
 
@@ -93,3 +88,5 @@ export default function LoginButton() {
     </div>
   );
 }
+
+    

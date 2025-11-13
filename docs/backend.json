@@ -291,8 +291,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "google.com"
     ]
   },
   "firestore": {
@@ -409,3 +408,4 @@
     "reasoning": "The Firestore structure is designed to support Maya Vastra's e-commerce platform, focusing on product management, user accounts, orders, categories, and product launches. It emphasizes authorization independence and clear security rules, avoiding hierarchical authorization dependencies. The structure incorporates denormalization for authorization and structural segregation for homogenous security posture. Path-based ownership is used where applicable.\n\n- **Products Collection:** Stores product details with category IDs for referencing product categories.\n- **User Accounts Collection:** Stores user profile information. Orders are stored as a subcollection under each user account for easy retrieval.\n- **Categories Collection:** Stores product categories.\n- **Orders:** Orders are stored as subcollections of UserAccounts (`/users/{userId}/orders/{orderId}`). This enables clear, path-based ownership for straightforward security rules.\n- **Order Items:** OrderItems are stored as subcollections of Orders (`/users/{userId}/orders/{orderId}/orderItems/{orderItemId}`). This maintains a clear hierarchy.\n- **Product Launches:** Stores scheduled product launch events, which dictate the visibility of products before their official release.\n\n**Authorization Independence:**\n\n-   The use of path-based ownership for user-related data (orders and order items) ensures that authorization rules can be written based on the path and the `request.auth.uid`, without needing to read parent documents.\n\n**QAPs (Rules are not Filters):**\n\n-   The segregation of data into separate collections based on entity type and ownership (e.g., `products`, `users/{userId}/orders`) ensures that list operations can be secured effectively.  Rules can be written to only allow listing products, orders, or categories without the need to filter based on data content."
   }
 }
+    
