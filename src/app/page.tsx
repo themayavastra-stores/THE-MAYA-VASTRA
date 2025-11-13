@@ -32,8 +32,8 @@ export default function Home() {
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <Button asChild size="lg" className="font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-transform duration-300">
-                  <Link href="/products">
-                  Shop The Collection
+                  <Link href="/launch">
+                  Access The Latest Drop
                   <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
               </Button>
