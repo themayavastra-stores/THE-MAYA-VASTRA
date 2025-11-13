@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -23,13 +24,15 @@ import {
 import { MoreHorizontal, PlusCircle, Search } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
-import { deleteProduct } from "@/actions";
 import { useToast } from "@/hooks/use-toast";
+import { useFirestore } from "@/firebase";
+import { doc, deleteDoc } from "firebase/firestore";
 
 export default function ProductsClient({ products }: { products: Product[] }) {
   const [searchTerm, setSearchTerm] = useState("");
   const router = useRouter();
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const filteredProducts = products.filter(
     (product) =>
@@ -39,11 +42,11 @@ export default function ProductsClient({ products }: { products: Product[] }) {
 
   const handleDelete = async (productId: string, productName: string) => {
     if (confirm(`Are you sure you want to delete "${productName}"?`)) {
-      const result = await deleteProduct(productId);
-      if (result.success) {
+      try {
+        await deleteDoc(doc(firestore, "products", productId));
         toast({ title: "Product Deleted", description: `"${productName}" has been removed.` });
         router.refresh();
-      } else {
+      } catch(e) {
         toast({ variant: 'destructive', title: "Error", description: "Could not delete product."})
       }
     }

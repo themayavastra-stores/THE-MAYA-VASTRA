@@ -3,30 +3,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import type { Product, OrderDetails } from "@/lib/types";
-import {
-  setDoc,
-  deleteDoc,
-  updateDoc,
-  addDoc,
-  collection,
-  getFirestore,
-} from "firebase/firestore";
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { firebaseConfig } from "@/firebase/config";
+import type { OrderDetails } from "@/lib/types";
 
-
-// This is a temporary server-side initialization of Firebase.
-// In a real-world scenario, you would use the Firebase Admin SDK for server-side operations.
-// However, to keep things simple and client-focused for this prototype,
-// we are using the client SDK on the server, which is generally not recommended for production.
-function getDb() {
-    if (!getApps().length) {
-        initializeApp(firebaseConfig);
-    }
-    return getFirestore(getApp());
-}
-
+// Note: Product-related server actions (addProduct, updateProduct, deleteProduct) are no longer used.
+// The logic has been moved to the client-side ProductForm.tsx to correctly handle Firebase authentication.
 
 const orderSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -41,7 +21,7 @@ const orderSchema = z.object({
 
 export async function placeOrder(
   orderDetails: OrderDetails,
-  product: Product,
+  product: any,
   color: string,
   size: string
 ) {
@@ -54,85 +34,7 @@ export async function placeOrder(
   }
 
   console.log("Placing order:", { orderDetails, product, color, size });
-  // In a real app, you would:
-  // 1. Save the order to your Firestore 'orders' collection.
-  // 2. Associate the order with the user.
-  // 3. Update the user's profile with their latest address info.
-  // await db.collection('users').doc(userId).update({ lastOrderDetails: orderDetails });
-
-  // For now, we simulate success.
-  revalidatePath("/admin/orders"); // If there was an admin orders page
+  
+  revalidatePath("/admin/orders"); 
   return { success: true, orderId: `MV-${Date.now()}` };
-}
-
-const productSchema = z.object({
-  id: z.string(),
-  name: z.string().min(3),
-  description: z.string().min(10),
-  price: z.coerce.number().positive(),
-  category: z.string().min(2),
-  colors: z.array(z.string()).min(1),
-  sizes: z.array(z.string()).min(1),
-  images: z.record(z.array(z.string().url()).min(1)),
-  code: z.string().min(1),
-  isEarlyAccess: z.boolean().optional(),
-  launchDate: z.string().optional(),
-});
-
-export async function addProduct(productData: unknown) {
-  const validatedFields = productSchema.safeParse(productData);
-
-  if (!validatedFields.success) {
-    console.error(
-      "Validation errors:",
-      validatedFields.error.flatten().fieldErrors
-    );
-    return { errors: validatedFields.error.flatten().fieldErrors };
-  }
-
-  const { id, ...data } = validatedFields.data;
-  const db = getDb();
-  
-  const docRef = doc(db, "products", id);
-  await setDoc(docRef, data);
-
-  revalidatePath("/admin/products");
-  revalidatePath("/");
-  return { success: true };
-}
-
-export async function updateProduct(productId: string, productData: unknown) {
-  const validatedFields = productSchema.safeParse(productData);
-
-  if (!validatedFields.success) {
-    console.error(
-      "Validation errors:",
-      validatedFields.error.flatten().fieldErrors
-    );
-    return { errors: validatedFields.error.flatten().fieldErrors };
-  }
-  
-  const db = getDb();
-  const productDoc = doc(db, "products", productId);
-
-  // The id is already used to create the doc ref, so we don't need it in the data
-  const { id, ...dataToUpdate } = validatedFields.data;
-
-  await updateDoc(productDoc, dataToUpdate);
-
-  revalidatePath("/admin/products");
-  revalidatePath(`/product/${productId}`);
-  revalidatePath("/");
-  return { success: true };
-}
-
-export async function deleteProduct(productId: string) {
-  const db = getDb();
-  const productDoc = doc(db, "products", productId);
-
-  await deleteDoc(productDoc);
-
-  revalidatePath("/admin/products");
-  revalidatePath("/");
-  return { success: true };
 }

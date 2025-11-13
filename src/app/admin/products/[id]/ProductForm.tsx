@@ -22,9 +22,10 @@ import {
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@/lib/types";
-import { addProduct, updateProduct } from "@/actions";
 import { PlusCircle, Trash2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { useFirestore } from "@/firebase";
+import { doc, setDoc, updateDoc } from "firebase/firestore";
 
 const formSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -41,6 +42,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
   const router = useRouter();
   const { toast } = useToast();
   const isNew = product === null;
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,20 +60,18 @@ export default function ProductForm({ product }: { product: Product | null }) {
       description: "",
       price: 0,
       category: "",
-      code: "", // Will be set in useEffect for new products
+      code: "",
       colors: ["Black"],
       sizes: ["S", "M", "L"],
       images: { "Black": [""] }
     },
   });
   
-  const [initialCode] = React.useState(isNew ? `MV-${Date.now().toString().slice(-4)}` : '');
-
   React.useEffect(() => {
     if (isNew && !form.getValues('code')) {
-      form.setValue('code', initialCode);
+      form.setValue('code', `MV-${Date.now().toString().slice(-4)}`);
     }
-  }, [isNew, form, initialCode]);
+  }, [isNew, form]);
 
 
   const { fields: colorFields, append: appendColor, remove: removeColor } = useFieldArray({
@@ -91,7 +91,6 @@ export default function ProductForm({ product }: { product: Product | null }) {
     const newImages: Record<string, string[]> = {};
     let isChanged = false;
 
-    // Build new image map based on watched colors
     watchedColors.forEach(color => {
       newImages[color] = Array.isArray(currentImages[color]) && currentImages[color].length > 0 ? currentImages[color] : [""];
     });
@@ -99,7 +98,6 @@ export default function ProductForm({ product }: { product: Product | null }) {
     const currentKeys = Object.keys(currentImages);
     const newKeys = Object.keys(newImages);
 
-    // Simple comparison to check if update is needed
     if (JSON.stringify(currentKeys) !== JSON.stringify(newKeys) || JSON.stringify(currentImages) !== JSON.stringify(newImages)) {
       isChanged = true;
     }
@@ -112,26 +110,31 @@ export default function ProductForm({ product }: { product: Product | null }) {
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const dataToSave = {
-        ...values,
-        id: isNew ? uuidv4() : product!.id,
-    };
+    const productId = isNew ? uuidv4() : product!.id;
+    const productRef = doc(firestore, "products", productId);
 
-    const result = isNew ? await addProduct(dataToSave) : await updateProduct(product!.id, dataToSave);
+    const dataToSave = { ...values, id: productId };
 
-    if (result.success) {
-      toast({
-        title: `Product ${isNew ? 'Added' : 'Updated'}`,
-        description: `The product "${values.name}" has been saved.`,
-      });
-      router.push("/admin/products");
-      router.refresh(); // to reflect changes
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Something went wrong. Please try again.",
-      });
+    try {
+        if (isNew) {
+            await setDoc(productRef, dataToSave);
+        } else {
+            await updateDoc(productRef, dataToSave);
+        }
+
+        toast({
+            title: `Product ${isNew ? 'Added' : 'Updated'}`,
+            description: `The product "${values.name}" has been saved.`,
+        });
+        router.push("/admin/products");
+        router.refresh();
+    } catch (error) {
+        console.error("Error saving product: ", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not save product. Please check console for details.",
+        });
     }
   }
 
@@ -150,7 +153,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
   
   const getImagesForColor = (color: string): string[] => {
     const images = form.getValues(`images.${color}`);
-    return Array.isArray(images) ? [...images] : [];
+    return Array.isArray(images) ? images : [];
   };
 
   return (
