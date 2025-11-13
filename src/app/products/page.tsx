@@ -76,10 +76,10 @@ export default function ProductsPage() {
     <div className="relative bg-transparent min-h-screen">
       <MatrixBackground />
       <div className="relative z-10 container mx-auto px-4 pt-8 pb-16">
-          <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-              <h2 className="font-display text-3xl md:text-5xl text-primary">{mockSiteSettings.hero.title}</h2>
-              <div className="flex items-center gap-2 w-full md:w-auto">
-                  <div className="relative w-full md:max-w-xs">
+          <div className="flex flex-col items-center mb-8 gap-4">
+              <h2 className="font-display text-3xl md:text-5xl text-primary text-center">{mockSiteSettings.hero.title}</h2>
+              <div className="flex items-center gap-2 w-full max-w-md">
+                  <div className="relative w-full">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input 
                           placeholder="Search by name or code..." 
