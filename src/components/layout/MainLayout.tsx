@@ -3,21 +3,16 @@
 
 import React from 'react';
 import { useApp } from '@/providers/AppProvider';
-import OpeningAnimation from '@/components/OpeningAnimation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
-    const { isAnimationDone, setAnimationDone, authAnimation } = useApp();
+    const { authAnimation } = useApp();
 
-    const showMainContent = isAnimationDone && authAnimation === 'none';
+    const showMainContent = authAnimation === 'none';
 
     return (
         <>
-            {!isAnimationDone ? (
-                <OpeningAnimation onAnimationComplete={() => setAnimationDone(true)} />
-            ) : null}
-
             {showMainContent && (
                 <>
                     <Header />

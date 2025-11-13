@@ -2,14 +2,21 @@
 
 "use client";
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { mockSiteSettings } from '@/lib/mock-data';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import MatrixBackground from '@/components/MatrixBackground';
+import OpeningAnimation from '@/components/OpeningAnimation';
 
 export default function Home() {
   const { hero } = mockSiteSettings;
+  const [animationDone, setAnimationDone] = useState(false);
+  
+  if (!animationDone) {
+    return <OpeningAnimation onAnimationComplete={() => setAnimationDone(true)} />;
+  }
 
   return (
     <>

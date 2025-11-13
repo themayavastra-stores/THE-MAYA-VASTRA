@@ -22,8 +22,6 @@ interface AppContextType {
   user: UserProfile | null;
   updateUserOrderDetails: (details: OrderDetails) => void;
   loading: boolean;
-  isAnimationDone: boolean;
-  setAnimationDone: (isDone: boolean) => void;
   authAnimation: AuthAnimationState;
 }
 
@@ -33,7 +31,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const { user: authUser, isUserLoading, userError } = useUser();
   const firestore = useFirestore();
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [isAnimationDone, setAnimationDone] = useState(false);
   const [authAnimation, setAuthAnimation] = useState<AuthAnimationState>('none');
   const { toast } = useToast();
   const previousUser = useRef<User | null>(null);
@@ -88,9 +85,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppContext.Provider value={{ 
         user: profile, 
         updateUserOrderDetails, 
-        loading: isUserLoading, 
-        isAnimationDone, 
-        setAnimationDone,
+        loading: isUserLoading,
         authAnimation
     }}>
       {authAnimation === 'login' && <LoginAnimation onAnimationComplete={handleAnimationComplete} />}
